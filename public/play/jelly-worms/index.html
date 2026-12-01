@@ -89,10 +89,10 @@ canvas.height = height * ratio;
 const ctx = canvas.getContext('2d');
 ctx.scale(ratio, ratio);
 const colors = ['#ff748d','#60d9c5','#ffd071'];
-const top = 48;
-const board = Math.max(64, Math.min(width - 32, height - top - 194, 440));
+const headerTop = 48;
+const board = Math.max(64, Math.min(width - 32, height - headerTop - 194, 440));
 const left = (width - board) / 2;
-const boardTop = top + 87;
+const boardTop = headerTop + 87;
 let unlocked = 0;
 try {
   const saved = Number(wx.getStorageSync('jelly-worms-progress'));
@@ -152,10 +152,10 @@ function draw() {
   buttons = [];
   ctx.fillStyle = '#101f2f';
   ctx.fillRect(0,0,width,height);
-  label(tr('果冻虫回家','Jelly Worms'),left,top,30,'#f8f3e9','bold');
+  label(tr('果冻虫回家','Jelly Worms'),left,headerTop,30,'#f8f3e9','bold');
   label(tr('第 ' + (index+1) + ' / ' + levels.length + ' 关 · ' + level.name, (index+1) + ' / ' + levels.length + ' · ' + levelNames[index]),
-    left,top+36,15,'#9ce4d6');
-  label(tr('按住虫头，拖向同色洞口','Drag each head to its matching hole'),left,top+69,14,'#c1cbda');
+    left,headerTop+36,15,'#9ce4d6');
+  label(tr('按住虫头，拖向同色洞口','Drag each head to its matching hole'),left,headerTop+69,14,'#c1cbda');
   const size = cell();
   rounded(left-5,boardTop-5,board+10,board+10,16,'#0b1622');
   for (let tile=0;tile<level.size**2;tile++) {
