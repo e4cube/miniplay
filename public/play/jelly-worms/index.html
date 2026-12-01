@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>果冻虫回家</title>
+<style>
+body{margin:0;background:#0b1622;display:flex;justify-content:center;overflow:hidden}
+canvas{width:min(100vw,520px);height:100dvh;touch-action:none;display:block}
+</style>
+<canvas aria-label="果冻虫回家游戏棋盘"></canvas>
+<script>
+const display = document.querySelector('canvas');
+const en = new URLSearchParams(location.search).get('lang') === 'en';
+const tr = (zh, english) => en ? english : zh;
+if (en) {
+  document.documentElement.lang = 'en';
+  document.title = 'Jelly Worms';
+  display.setAttribute('aria-label', 'Jelly Worms puzzle board');
+}
+const size = display.getBoundingClientRect();
+const bind = (type, callback) => display.addEventListener(type, event => {
+  if (type === 'pointerdown') display.setPointerCapture(event.pointerId);
+  const bounds = display.getBoundingClientRect();
+  callback({changedTouches:[{identifier:event.pointerId,
+    clientX:event.clientX-bounds.left,clientY:event.clientY-bounds.top}]});
+});
+const wx = {
+  getSystemInfoSync:()=>({windowWidth:size.width,windowHeight:size.height,pixelRatio:devicePixelRatio}),
+  createCanvas:()=>display,
+  getStorageSync:key=>localStorage.getItem(key),
+  setStorageSync:(key,value)=>localStorage.setItem(key,value),
+  onTouchStart:callback=>bind('pointerdown',callback),
+  onTouchMove:callback=>bind('pointermove',callback),
+  onTouchEnd:callback=>bind('pointerup',callback),
+  onTouchCancel:callback=>bind('pointercancel',callback)
+};
+const rules = (() => {
+  const module = {exports:{}};
+const levels = [
+  {name:'第一次出门',size:5,walls:[],worms:[[12,11,10]],goals:[14]},
+  {name:'拐个弯',size:5,walls:[6,11,16],worms:[[20,21,22]],goals:[2]},
+  {name:'借过一下',size:5,walls:[5,6,7,8,9,15,16],worms:[[12,11,10],[13,18,23]],goals:[14,24]},
+  {name:'三色车站',size:5,walls:[6,8,16,18],worms:[[10,5,0],[22,23,24],[14,9,4]],goals:[2,12,10]},
+  {name:'窄道会车',size:6,walls:[7,8,10,13,16,19,22,25,27,28],worms:[[12,6,0],[32,33,34],[17,11,5]],goals:[23,9,30]}
+];
+const initial = level => level.worms.map(body => [...body]);
+function move(level, bodies, index, target) {
+  const body = bodies[index];
+  if (!body?.length || target < 0 || target >= level.size ** 2) return null;
+  const [head] = body;
+  const distance = Math.abs(head % level.size - target % level.size) +
+    Math.abs(Math.floor(head / level.size) - Math.floor(target / level.size));
+  if (distance !== 1 || level.walls.includes(target)) return null;
+  if (bodies.some((other, i) => (i === index ? other.slice(0, -1) : other).includes(target))) return null;
+  return bodies.map((other, i) => i !== index ? other :
+    target === level.goals[index] ? [] : [target, ...body.slice(0, -1)]);
+}
+function solve(level, start = initial(level)) {
+  const key = bodies => bodies.map(body => body.join(',')).join('|');
+  const queue = [{bodies:start,path:[]}];
+  const seen = new Set([key(start)]);
+  for (let cursor = 0; cursor < queue.length; cursor++) {
+    const {bodies,path} = queue[cursor];
+    if (bodies.every(body => !body.length)) return path;
+    for (const [index,body] of bodies.entries()) {
+      if (!body.length) continue;
+      const head = body[0];
+      for (const target of [head-1,head+1,head-level.size,head+level.size]) {
+        const next = move(level,bodies,index,target);
+        if (!next || seen.has(key(next))) continue;
+        seen.add(key(next));
+        queue.push({bodies:next,path:[...path,[index,target]]});
+      }
+    }
+  }
+  return null;
+}
+module.exports = {levels,initial,move,solve};
+
+return module.exports;})();
+const {levels, initial, move} = rules;
+const levelNames = ['First Steps', 'Around the Corner', 'Make Room', 'Three Colors', 'Narrow Crossing'];
+const screen = wx.getSystemInfoSync();
+const width = screen.windowWidth;
+const height = screen.windowHeight;
+const ratio = screen.pixelRatio || 1;
+const canvas = wx.createCanvas();
+canvas.width = width * ratio;
+canvas.height = height * ratio;
+const ctx = canvas.getContext('2d');
+ctx.scale(ratio, ratio);
+const colors = ['#ff748d','#60d9c5','#ffd071'];
+const top = 48;
+const board = Math.max(64, Math.min(width - 32, height - top - 194, 440));
+const left = (width - board) / 2;
+const boardTop = top + 87;
+let unlocked = 0;
+try {
+  const saved = Number(wx.getStorageSync('jelly-worms-progress'));
+  if (Number.isInteger(saved)) unlocked = Math.max(0, Math.min(levels.length - 1, saved));
+} catch {}
+let index = unlocked;
+let level, bodies, steps, active, won, buttons, finger;
+
+function load(next) {
+  index = next;
+  level = levels[index];
+  bodies = initial(level);
+  steps = 0;
+  won = false;
+  active = -1;
+  finger = null;
+  draw();
+}
+
+function rounded(x,y,w,h,r,fill) {
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
+  ctx.fill();
+}
+
+function label(value,x,y,size,color,weight='normal',align='left') {
+  ctx.fillStyle = color;
+  ctx.font = weight + ' ' + size + 'px sans-serif';
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(value,x,y);
+}
+
+function dot(x,y,r,color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fill();
+}
+
+const cell = () => board / level.size;
+const point = tile => [left + (tile % level.size + .5) * cell(),
+  boardTop + (Math.floor(tile / level.size) + .5) * cell()];
+
+function button(title,x,y,w,h,color,ink,action) {
+  rounded(x,y,w,h,12,color);
+  label(title,x+w/2,y+h/2,14,ink,'bold','center');
+  if (action) buttons.push({x,y,w,h,action});
+}
+
+function draw() {
+  buttons = [];
+  ctx.fillStyle = '#101f2f';
+  ctx.fillRect(0,0,width,height);
+  label(tr('果冻虫回家','Jelly Worms'),left,top,30,'#f8f3e9','bold');
+  label(tr('第 ' + (index+1) + ' / ' + levels.length + ' 关 · ' + level.name, (index+1) + ' / ' + levels.length + ' · ' + levelNames[index]),
+    left,top+36,15,'#9ce4d6');
+  label(tr('按住虫头，拖向同色洞口','Drag each head to its matching hole'),left,top+69,14,'#c1cbda');
+  const size = cell();
+  rounded(left-5,boardTop-5,board+10,board+10,16,'#0b1622');
+  for (let tile=0;tile<level.size**2;tile++) {
+    const [x,y] = point(tile);
+    const wall = level.walls.includes(tile);
+    rounded(x-size/2+2,y-size/2+2,size-4,size-4,8,wall?'#40516a':'#22364a');
+    if (wall) rounded(x-size*.29,y-4,size*.58,8,4,'#5e6f85');
+  }
+  level.goals.forEach((tile,i) => {
+    const [x,y] = point(tile);
+    dot(x,y,size*.34,colors[i]);
+    dot(x,y,size*.24,'#101f2f');
+    if (!bodies[i].length) label('✓',x,y,18,colors[i],'bold','center');
+  });
+  bodies.forEach((body,i) => {
+    if (!body.length) return;
+    const [x,y] = point(body[0]);
+    ctx.beginPath();
+    ctx.moveTo(x,y);
+    body.slice(1).forEach(tile => ctx.lineTo(...point(tile)));
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = size * .49;
+    ctx.strokeStyle = colors[i];
+    ctx.stroke();
+    if (i === active) dot(x,y,size*.35,'#fff7dc');
+    dot(x,y,size*.31,colors[i]);
+    dot(x-size*.09,y-size*.05,size*.038,'#152532');
+    dot(x+size*.09,y-size*.05,size*.038,'#152532');
+    dot(x,y+size*.07,size*.031,'#152532');
+    dot(x-size*.17,y-size*.12,size*.043,'#fff6ed');
+  });
+  const footer = boardTop + board + 21;
+  label(won ? (index === levels.length-1 ? tr('五关全部完成！','All five puzzles solved!') : tr('全部到家啦！','Everyone is home!')) :
+    tr('步数 ','Moves ') + steps + tr('   ·   到家 ','   ·   Home ') + bodies.filter(body => !body.length).length + '/' + bodies.length,
+    left,footer+6,14,won?'#ffd071':'#c1cbda','bold');
+  const gap = 8;
+  const w = (board - gap * 2) / 3;
+  button(tr('上一关','Previous'),left,footer+23,w,44,'#23394e',index?'#e6edf5':'#8292a5',index?()=>load(index-1):null);
+  button(tr('重开','Restart'),left+w+gap,footer+23,w,44,'#344b62','#fff',()=>load(index));
+  if (index < levels.length-1) {
+    const enabled = index < unlocked;
+    button(tr('下一关','Next'),left+2*(w+gap),footer+23,w,44,enabled?'#8fe4d1':'#23394e',
+      enabled?'#102b34':'#8292a5',enabled?()=>load(index+1):null);
+  } else if (won) {
+    button(tr('回第一关','First level'),left+2*(w+gap),footer+23,w,44,'#8fe4d1','#102b34',()=>load(0));
+  }
+}
+
+wx.onTouchStart(event => {
+  if (finger !== null) return;
+  const t = event.changedTouches[0];
+  const {clientX:x,clientY:y} = t;
+  const hit = buttons.find(b => x>=b.x && x<=b.x+b.w && y>=b.y && y<=b.y+b.h);
+  if (hit) { hit.action(); return; }
+  if (won) return;
+  active = bodies.findIndex(body => {
+    if (!body.length) return false;
+    const [hx,hy] = point(body[0]);
+    return Math.hypot(x-hx,y-hy) <= cell()*.48;
+  });
+  if (active >= 0) finger = t.identifier ?? 0;
+  draw();
+});
+
+wx.onTouchMove(event => {
+  if (active < 0) return;
+  const t = Array.from(event.changedTouches).find(t => (t.identifier ?? 0) === finger);
+  if (!t) return;
+  const x = Math.floor((t.clientX-left)/cell());
+  const y = Math.floor((t.clientY-boardTop)/cell());
+  if (x<0 || y<0 || x>=level.size || y>=level.size) return;
+  const next = move(level,bodies,active,y*level.size+x);
+  if (!next) return;
+  bodies = next;
+  steps++;
+  if (!bodies[active].length) active = -1;
+  won = bodies.every(body => !body.length);
+  if (won && index === unlocked && index < levels.length-1) {
+    unlocked++;
+    try { wx.setStorageSync('jelly-worms-progress',unlocked); } catch {}
+  }
+  draw();
+});
+
+function release(event) {
+  if (finger === null || !Array.from(event.changedTouches).some(t => (t.identifier ?? 0) === finger)) return;
+  active = -1;
+  finger = null;
+  draw();
+}
+wx.onTouchEnd(release);
+wx.onTouchCancel(() => { active = -1; finger = null; draw(); });
+load(index);
+
+</script></html>
