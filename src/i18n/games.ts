@@ -1,9 +1,11 @@
+import {veyronCoastalRunZh} from '@/data/veyron-coastal-run';
 import {wanchaoZh} from '@/data/wanchao';
 import {epochTrailsZh} from '@/data/epoch-trails';
 import {lifeAtlasZh} from '@/data/life-atlas';
 import{games,type Game}from'@/data/games';import type{Locale}from'./config';import{phase2Zh}from'./phase2-games.zh';import{zhLongContent}from'./games.zh-content';
 type LocalizedFields=Pick<Game,'title'|'shortDescription'|'description'|'controls'|'seoTitle'|'seoDescription'|'howTo'|'tips'|'faq'>;
 const zh:Record<string,LocalizedFields>={
+'veyron-coastal-run':veyronCoastalRunZh,
 'wanchao':wanchaoZh,
 'epoch-trails':epochTrailsZh,
 'life-atlas':lifeAtlasZh,
