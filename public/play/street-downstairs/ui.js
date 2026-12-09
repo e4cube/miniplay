@@ -47,7 +47,7 @@ const local=()=>E.districts[area];
 canvas.onclick=ev=>{const b=canvas.getBoundingClientRect(),p=M.hit((ev.clientX-b.left)*canvas.width/b.width,(ev.clientY-b.top)*canvas.height/b.height),d=local();if(p){sel={x:p.x+d.x*8,y:p.y+d.y*8};kb=null;notice='';render();}};
 canvas.onkeydown=ev=>{const d=local(),x=d.x*8,y=d.y*8,p=kb??sel??{x:x+2,y:y+2},del={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[ev.key];if(del){ev.preventDefault();kb={x:Math.max(x,Math.min(x+7,p.x+del[0])),y:Math.max(y,Math.min(y+7,p.y+del[1]))};}else if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();sel=p;render();}};
 canvas.onblur=()=>{kb=null;};
-function open(markup){D.innerHTML=markup;if(!D.open)D.showModal();const close=D.querySelector('[data-close]');if(close)close.onclick=()=>D.close();}
+function open(markup){D.innerHTML=markup;if(!D.open){window.frameElement?.scrollIntoView({block:'start'});D.showModal();}const close=D.querySelector('[data-close]');if(close)close.onclick=()=>D.close();}
 function visit(d){area=d.id;sel=null;kb=null;notice='';D.close();save();render();}
 function atlas(){
  open('<span class="section-label">24 × 24 · 9 个片区</span><h2>全区地图</h2><p>从梧桐路向外扩建。达到入住要求、接壤并付地价，即可解锁。切换片区不会消耗资金。</p><div class="districts">'+E.districts.map(d=>{
