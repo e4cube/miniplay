@@ -1,0 +1,117 @@
+'use strict';
+(()=>{
+const E=window.Street,$=x=>document.getElementById(x),canvas=$('map'),M=window.StreetMap(canvas,E);
+const KEY='street-downstairs-save-v2', OLD='street-downstairs-save-v1', fmt=x=>'¥'+x.toLocaleString('zh-CN'),D=$('dialog'), B=E.B;
+let s=E.create();try{const newer=JSON.parse(localStorage.getItem(KEY));s=E.validSave(newer)?newer:E.migrate(JSON.parse(localStorage.getItem(OLD)));}catch{}
+let mode='shop',cat='商业',area=s.owned.includes(s.view)?s.view:4,sel=null,kb=null,plan=null,notice='',stored=true;
+function save(){try{s.view=area;localStorage.setItem(KEY,JSON.stringify(s));stored=true;}catch{stored=false;}}
+const btn=(id,label,cls='btn')=>'<button class="'+cls+'" type="button" id="'+id+'">'+label+'</button>';
+const closeBtn='<button data-close class="btn ghost" type="button">关闭</button>';
+function info(){
+ const q=$('info');q.className='info';plan=null;
+ if(!sel){q.innerHTML='<span>'+(notice||'先选建筑，再点<strong>紧邻道路的空地</strong>。确认前不会扣钱。')+'</span>';return;}
+ const a=E.at(s,sel.x,sel.y);
+ if(a){const tenant=s.tiles.find(j=>j.resident&&j.x===a.x&&j.y===a.y);q.innerHTML='<span><strong>'+B[a.t][1]+'</strong>'+(B[a.t][8]?' · '+a.n+' / '+B[a.t][8]+' 户入住':'')+(tenant?' · 一楼为居民自建'+B[tenant.t][1]:'')+'<br>'+B[a.t][3]+'</span>'+btn('back','返回','btn ghost');$('back').onclick=clear;return;}
+ if(!mode){q.innerHTML='<span>空地 · 选择一种设施开始放置。</span>';return;}
+ const p=plan=E.preview(s,mode,sel.x,sel.y),b=B[mode];
+ const metrics=E.R[mode]?'可达 '+p.served+' 户 · 新覆盖 '+p.extra+' 户':b[8]?'附近 '+p.amenities+' 类配套':b[3];
+ q.classList.add(p.ok?'good':'bad');
+ q.innerHTML='<span><strong>'+b[1]+' · '+fmt(p.cost)+'</strong><br>'+(p.ok?metrics:p.error)+'</span><div class="actions">'+btn('back','取消','btn ghost')+'<button class="btn" type="button" id="buy"'+(p.ok?'':' disabled')+'>确认建造</button></div>';
+ $('back').onclick=clear;
+ $('buy').onclick=()=>{const ans=E.build(s,mode,sel.x,sel.y);if(ans.ok){notice=b[1]+'建好了。';sel=null;save();render();}};
+}
+function clear(){sel=null;notice='';render();}
+function tools(){
+ for(const a of $('cats').children)a.setAttribute('aria-pressed',a.dataset.cat===cat?'true':'false');
+ const o=$('tools'), shown=Object.entries(B).filter(([,b])=>b[2]===cat), change=o.dataset.cat!==cat;
+ if(change){o.dataset.cat=cat;o.innerHTML=shown.map(([t,b])=>'<button class="build" type="button" title="'+b[3]+'" data-build="'+t+'"><span aria-hidden="true">'+b[0]+'</span><b>'+b[1]+'</b><em></em></button>').join('');}
+ for(const a of o.children){
+  const t=a.dataset.build,b=B[t],locked=!E.canBuildType(s,t);
+  a.setAttribute('aria-pressed',t===mode?'true':'false');a.classList.toggle('locked',locked);
+  a.lastElementChild.textContent=locked?b[9]+' 户解锁':fmt(b[4]);
+ }
+}
+function render(){
+ const st=E.stat(s), d=E.districts[area], built=s.tiles.filter(t=>!t.resident&&E.district(t.x,t.y)===area).length;
+ $('stats').innerHTML=[['今天','第 '+s.day+' 天'],['街区资金',fmt(s.cash)],['入住',st.people+' 户'],['满意度',s.mood+' / 100']].map(([n,v])=>'<div><span>'+n+'</span><strong>'+v+'</strong></div>').join('');
+ $('areaName').textContent=d.name+' · '+s.owned.length+'/9 片区';$('areaTag').textContent=d.name;
+ $('areaHint').textContent=built?('64 格 · 已用 '+built+' 格 · 空地 '+(64-built)+' 格'):'新片区 · 从相邻片区把道路接进来';
+ $('proposal').textContent='居民来信'+(s.events.length?' '+s.events.length:'');
+ $('news').textContent=s.logs[0]?.txt||'今天一切顺利。';
+ $('save').textContent=stored?'本机自动存档 · 无真实广告':'存档不可用 · 请勿刷新';tools();info();seasonBar(st);bonusBar();
+}
+$('cats').innerHTML=['基础','商业','公共'].map(c=>'<button type="button" data-cat="'+c+'">'+c+'</button>').join('');
+$('cats').onclick=ev=>{const el=ev.target.closest('[data-cat]');if(!el)return;cat=el.dataset.cat;if(B[mode]?.[2]!==cat)mode=Object.keys(B).find(t=>B[t][2]===cat);notice='';render();};
+$('tools').onclick=ev=>{const el=ev.target.closest('[data-build]');if(!el)return;mode=el.dataset.build;const b=B[mode];notice=E.canBuildType(s,mode)?b[1]+' · '+b[3]:'入住达到 '+b[9]+' 户后解锁'+b[1]+'。';render();};
+const local=()=>E.districts[area];
+canvas.onclick=ev=>{const b=canvas.getBoundingClientRect(),p=M.hit((ev.clientX-b.left)*canvas.width/b.width,(ev.clientY-b.top)*canvas.height/b.height),d=local();if(p){sel={x:p.x+d.x*8,y:p.y+d.y*8};kb=null;notice='';render();}};
+canvas.onkeydown=ev=>{const d=local(),x=d.x*8,y=d.y*8,p=kb??sel??{x:x+2,y:y+2},del={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[ev.key];if(del){ev.preventDefault();kb={x:Math.max(x,Math.min(x+7,p.x+del[0])),y:Math.max(y,Math.min(y+7,p.y+del[1]))};}else if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();sel=p;render();}};
+canvas.onblur=()=>{kb=null;};
+function open(markup){D.innerHTML=markup;if(!D.open){window.frameElement?.scrollIntoView({block:'start'});D.showModal();}const close=D.querySelector('[data-close]');if(close)close.onclick=()=>D.close();}
+function visit(d){area=d.id;sel=null;kb=null;notice='';D.close();save();render();}
+function atlas(){
+ open('<span class="section-label">24 × 24 · 9 个片区</span><h2>全区地图</h2><p>从梧桐路向外扩建。达到入住要求、接壤并付地价，即可解锁。切换片区不会消耗资金。</p><div class="districts">'+E.districts.map(d=>{
+  const owned=s.owned.includes(d.id),state=E.land(s,d.id);
+  return '<button type="button" data-dist="'+d.id+'" data-open="'+owned+'" data-current="'+(d.id===area)+'"><b>'+d.name+'</b><small>'+(owned?(d.id===area?'当前片区':'点此前往'):(state||'可解锁')+' · '+fmt(d.cost))+'</small></button>';
+ }).join('')+'</div><menu>'+closeBtn+'</menu>');
+ for(const el of D.querySelectorAll('[data-dist]'))el.onclick=()=>{const d=E.districts[el.dataset.dist];if(s.owned.includes(d.id)){visit(d);return;}
+  const error=E.land(s,d.id);
+  open('<span class="section-label">片区扩张 · 64 格土地</span><h2>'+d.name+'</h2><p>解锁需要 '+d.pop+' 户入住和 '+fmt(d.cost)+' 地价。建造前，还要从相邻片区接一条路。</p>'+(error?'<p><strong>暂未满足：'+error+'。</strong></p>':'')+'<menu>'+(error?'':btn('purchase','支付 '+fmt(d.cost)+' 解锁'))+btn('mapBack','返回全区地图','btn ghost')+'</menu>');
+  $('mapBack').onclick=atlas;if(!error)$('purchase').onclick=()=>{if(E.unlock(s,d.id))visit(d);else atlas();};
+ };
+}
+$('atlas').onclick=atlas;
+$('advance').onclick=()=>{const had=s.events.length,x=E.next(s);notice='日结 '+(x.net>=0?'+':'−')+fmt(Math.abs(x.net))+(s.events.length?' · 有 '+s.events.length+' 封居民来信':' · 账本可查看明细');save();render();if(!had&&s.events.length)letters();};
+function letters(){
+ open('<span class="section-label">邻里信箱 · 第 '+s.day+' 天</span><h2>居民来信</h2>'+(s.events.length?'<div class="letters">'+s.events.map(a=>'<button type="button" data-letter="'+a.id+'"><b>'+E.byId[a.id].title+'</b><br><small>第 '+a.day+' 天收到</small></button>').join('')+'</div>':'<p>暂时没有待处理的来信。不同设施、入住和扩建会带来新事件。</p>')+'<menu>'+closeBtn+'</menu>');
+ for(const el of D.querySelectorAll('[data-letter]'))el.onclick=()=>letter(el.dataset.letter);
+}
+function letter(id){const e=E.byId[id],incoming=s.events.find(a=>a.id===id);if(!e||!incoming)return letters();
+ open('<span class="section-label">居民来信 · 第 '+incoming.day+' 天</span><h2>'+e.title+'</h2><p>'+e.body+'</p><div>'+e.choices.map((c,i)=>'<button class="event-pick" type="button" data-choice="'+i+'"'+(s.cash<c.cost?' disabled':'')+'><strong>'+c.label+'</strong><small>'+c.desc+(s.cash<c.cost?' · 资金不足':'')+'</small></button>').join('')+'</div><p id="eventFeedback" aria-live="polite"></p><menu>'+btn('eventBack','返回信箱','btn ghost')+'</menu>');
+ $('eventBack').onclick=letters;
+ for(const el of D.querySelectorAll('[data-choice]'))el.onclick=()=>{
+  const result=E.choose(s,id,Number(el.dataset.choice));
+  if(!result){$('eventFeedback').textContent=id==='arrival'?'没有住宅空位，可先建住宅，或选另一个办理方式。':'自建位置已不可用，请选择另一个方案。';return;}
+  D.close();sel=null;kb=null;
+  if(result==='care'){cat='公共';mode='care';area=E.district(incoming.x,incoming.y);notice='选一块临路的空地，让托儿所覆盖提出申请的住户。';}
+  else {notice=e.title+'已处理，结果可在账本查看。';}
+  save();render();
+ };
+}
+$('proposal').onclick=letters;
+$('journal').onclick=()=>{const q=s.statement,h=document.createElement('div');for(const r of s.logs.slice(0,12)){const p=document.createElement('p');p.textContent='第 '+r.day+' 天 · '+r.txt;h.append(p);}
+ open('<span class="section-label">每日结算</span><h2>街区账本</h2><p>'+(q?'住宅租金 '+fmt(q.rent)+'，营业与补助 '+fmt(q.sales)+'，居民地租 '+fmt(q.land)+'，运营成本 '+fmt(q.fees)+'。'+(q.bonus?' 另领试玩奖金 '+fmt(q.bonus)+'。':''):'今天还没结算。')+'</p><div id="loglines"></div><menu>'+closeBtn+'</menu>');$('loglines').append(h);
+};
+function seasonBar(st){
+ const f=E.season(s,st), next=f.goals.find(g=>!g.done), done=f.goals.filter(g=>g.done).length;
+ $('goalbar').dataset.phase=f.report?'done':f.ready?'ready':'grow';
+ $('goalTitle').textContent=f.report?'一周目完成 · '+E.FEST[f.report.id].name:'第一届社区节';
+ $('goalHint').textContent=f.report?'原小区可以继续经营':f.ready?'全部达标，居民等你定活动':done+'/'+f.goals.length+' 项达标 · '+next.name+' '+next.n+'/'+next.min+next.unit;
+ $('goals').textContent=f.report?'经营报告':f.ready?'筹办社区节':'查看目标';
+}
+function goals(){
+ const f=E.season(s);if(f.report)return report();
+ open('<span class="section-label">一周目 · 社区节</span><h2>把九个片区连成一个小区</h2><p>片区开齐还不够。住户要能走到菜市、学校和公交站，小区账上也要能持续盈利。</p><ul class="goal-list">'+f.goals.map(g=>'<li data-done="'+g.done+'"><div><b>'+g.name+'</b><strong>'+g.n+' / '+g.min+' '+g.unit+'</strong></div><progress max="'+g.min+'" value="'+Math.min(g.n,g.min)+'" aria-label="'+g.name+'"></progress>'+(!g.done?'<small>'+g.hint+'</small>':'')+'</li>').join('')+'</ul><menu>'+(f.ready?btn('chooseFestival','选择社区节活动'):'')+closeBtn+'</menu>');
+ if(f.ready)$('chooseFestival').onclick=festivalChoices;
+}
+function festivalChoices(){
+ open('<span class="section-label">一周目 · 收官活动</span><h2>社区节办什么？</h2><p>三种活动都由居民一起筹办，不花街区资金。选定后会记录这一届活动和当时的经营成果。</p><div>'+Object.entries(E.FEST).map(([id,x])=>'<button class="event-pick" type="button" data-fest="'+id+'"><strong>'+x.icon+' '+x.name+'</strong></button>').join('')+'</div><menu>'+btn('goalBack','返回目标','btn ghost')+'</menu>');
+ $('goalBack').onclick=goals;
+ for(const b of D.querySelectorAll('[data-fest]'))b.onclick=()=>{if(E.holdFestival(s,b.dataset.fest)){sel=null;notice='社区节办成了。小区照常经营，原存档不重开。';save();render();report();}else goals();};
+}
+function report(){
+ const f=E.season(s).report;if(!f)return goals();const x=E.FEST[f.id];
+ const details=[['开放片区',f.areas+' / 9'],['入住家庭',f.people+' 户'],['餐饮买菜覆盖',f.supply+'%'],['托教覆盖',f.learning+'%'],['公交覆盖',f.bus+'%'],['满意度',f.mood+' / 100'],['居民自建设施',f.resident+' 处'],['举办时账面资金',fmt(f.cash)]];
+ open('<span class="section-label">第 '+f.day+' 天 · 一周目经营报告</span><div class="festival-title"><span class="festival-icon" aria-hidden="true">'+x.icon+'</span><h2>'+x.name+'</h2><strong>第一届社区节办成了</strong></div><p>'+x.message+'</p><div class="report-grid">'+details.map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')+'</div><p>这是办节当天的记录。关上报告后，居民、建筑和账本都还在。</p><menu><button data-close class="btn" type="button">留在小区继续经营</button></menu>');
+}
+function bonusBar(){
+ const b=$('bonus'), n=E.previewBonus(s), q=s.statement;
+ const claimed=q?.day===s.day-1&&q.bonus;
+ $('bonusRow').hidden=!n&&!claimed;b.disabled=!n;
+ b.textContent=n?'领取试玩奖金 +'+fmt(n):claimed?'已领取 +'+fmt(q.bonus):'';
+}
+$('bonus').onclick=()=>{const n=E.claimBonus(s);if(!n)return;sel=null;notice='试玩奖金 '+fmt(n)+' 已入账，不计入经营盈利。';save();render();};
+$('goals').onclick=goals;
+$('reset').onclick=()=>{open('<h2>重开小区？</h2><p>这会覆盖此浏览器里的当前进度和经营报告。原 V0.1 存档不会被删除。</p><menu>'+btn('resetOk','确认重开')+closeBtn+'</menu>');$('resetOk').onclick=()=>{s=E.create();mode='shop';cat='商业';area=4;sel=null;kb=null;notice='';D.close();save();render();};};
+save();render();let prev=-999;function loop(t){if(t-prev>95){prev=t;M.draw(s,mode,sel,kb,t,local(),plan);}requestAnimationFrame(loop);}requestAnimationFrame(loop);
+})();

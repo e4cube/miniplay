@@ -1,5 +1,6 @@
 const base='/assets/covers/';
 export const gameCovers:Record<string,string>={
+'street-downstairs':base+'street-downstairs.webp',
 'jelly-worms':base+'jelly-worms.webp',
 'veyron-coastal-run':base+'veyron-coastal-run.webp',
 'dead-days':base+'dead-days.webp',
