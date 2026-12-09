@@ -10,18 +10,21 @@ const { chromium } = require('@playwright/test');
     for (const viewport of [{ width: 1366, height: 768 }, { width: 375, height: 812 }]) {
       const page = await browser.newPage({ viewport, hasTouch: viewport.width === 375, isMobile: viewport.width === 375 });
       for (const prefix of ['', '/zh']) {
+        const apocalypse = prefix + '/games/apocalypse30';
         const street = prefix + '/games/street-downstairs';
         const jelly = prefix + '/games/jelly-worms';
         await page.goto(base + (prefix || '/'));
         await page.locator('#latest-home-title').waitFor();
-        assert.match(await page.locator('#latest-home-title').innerText(), /The Street Downstairs|楼下那条街/);
+        assert.match(await page.locator('#latest-home-title').innerText(), /Last 30 Days|末日前30天/);
         for (const selector of ['.headliner-grid .game-tile', '.discovery .game-tile']) {
-          assert.equal(await page.locator(selector).first().locator('a').first().getAttribute('href'), street);
+          assert.equal(await page.locator(selector).first().locator('a').first().getAttribute('href'), apocalypse);
         }
-        for (const [path, expected] of [['/games', street], ['/category/strategy', street], ['/category/casual', street], ['/category/puzzle', jelly]]) {
+        for (const [path, expected] of [['/games', apocalypse], ['/category/strategy', apocalypse], ['/category/casual', apocalypse], ['/category/puzzle', jelly]]) {
           await page.goto(base + prefix + path);
           assert.equal(await page.locator('.game-tile').first().locator('a').first().getAttribute('href'), expected);
         }
+        await page.goto(base + apocalypse);
+        await page.frameLocator('iframe[data-game-fullscreen-target]').getByRole('button', {name:/醒来/}).waitFor();
         await page.goto(base + street);
         const frame = page.frameLocator('iframe[data-game-fullscreen-target]');
         await frame.locator('#map').waitFor();
@@ -38,7 +41,7 @@ const { chromium } = require('@playwright/test');
     }
     const response = await fetch(base + '/sitemap.xml');
     const sitemap = await response.text();
-    for (const prefix of ['', '/zh']) assert.ok(sitemap.includes('https://gamevado.com' + prefix + '/games/street-downstairs'));
+    for (const prefix of ['', '/zh']) {assert.ok(sitemap.includes('https://gamevado.com' + prefix + '/games/street-downstairs'));assert.ok(sitemap.includes('https://gamevado.com' + prefix + '/games/apocalypse30'));}
     console.log('PASS: EN/ZH desktop and mobile release order, Street map and daily ledger, sitemap inclusion');
   } finally {
     await browser.close();
