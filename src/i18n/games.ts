@@ -1,4 +1,5 @@
 import {apocalypse30Zh} from '@/data/apocalypse30';
+import {streetDownstairsZh} from '@/data/street-downstairs';
 import {jellyWormsZh} from '@/data/jelly-worms';
 import {veyronCoastalRunZh} from '@/data/veyron-coastal-run';
 import {wanchaoZh} from '@/data/wanchao';
@@ -8,6 +9,7 @@ import{games,type Game}from'@/data/games';import type{Locale}from'./config';impo
 type LocalizedFields=Pick<Game,'title'|'shortDescription'|'description'|'controls'|'seoTitle'|'seoDescription'|'howTo'|'tips'|'faq'>;
 const zh:Record<string,LocalizedFields>={
 'apocalypse30':apocalypse30Zh,
+'street-downstairs':streetDownstairsZh,
 'jelly-worms':jellyWormsZh,
 'veyron-coastal-run':veyronCoastalRunZh,
 'wanchao':wanchaoZh,
