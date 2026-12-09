@@ -1,5 +1,6 @@
 const base='/assets/covers/';
 export const gameCovers:Record<string,string>={
+'apocalypse30':base+'apocalypse30.svg',
 'jelly-worms':base+'jelly-worms.webp',
 'veyron-coastal-run':base+'veyron-coastal-run.webp',
 'dead-days':base+'dead-days.webp',
