@@ -1,4 +1,46 @@
-const {chromium}=require('@playwright/test');
-(async()=>{const browser=await chromium.launch({channel:'chrome',headless:true});try{const page=await browser.newPage();const base=process.env.TEST_BASE_URL||'http://localhost:4317';for(const prefix of ['', '/zh']){await page.goto(base+prefix,{waitUntil:'domcontentloaded'});await page.locator('#latest-home-title').waitFor();if(!/Jelly Worms|果冻虫回家/.test(await page.locator('#latest-home-title').innerText()))throw Error('Latest release missing');for(const selector of ['.headliner-grid .game-tile','.discovery .game-tile']){const href=await page.locator(selector).first().locator('a').first().getAttribute('href');if(href!==prefix+'/games/jelly-worms')throw Error(selector+' order: '+href);}for(const path of ['/games','/category/puzzle']){await page.goto(base+prefix+path,{waitUntil:'domcontentloaded'});const href=await page.locator('.game-tile').first().locator('a').first().getAttribute('href');if(href!==prefix+'/games/jelly-worms')throw Error(path+' order: '+href);}}console.log('PASS: EN/ZH latest release, headliners, discovery, catalogue and Puzzle order');}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});
+/* eslint-disable @typescript-eslint/no-require-imports -- this standalone release check is CommonJS. */
+const assert = require('node:assert/strict');
+const { chromium } = require('@playwright/test');
 
-
+(async () => {
+  const executablePath = process.env.TEST_CHROMIUM_PATH;
+  const browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' });
+  const base = process.env.TEST_BASE_URL || 'http://localhost:4317';
+  try {
+    for (const viewport of [{ width: 1366, height: 768 }, { width: 375, height: 812 }]) {
+      const page = await browser.newPage({ viewport, hasTouch: viewport.width === 375, isMobile: viewport.width === 375 });
+      for (const prefix of ['', '/zh']) {
+        const street = prefix + '/games/street-downstairs';
+        const jelly = prefix + '/games/jelly-worms';
+        await page.goto(base + (prefix || '/'));
+        await page.locator('#latest-home-title').waitFor();
+        assert.match(await page.locator('#latest-home-title').innerText(), /The Street Downstairs|楼下那条街/);
+        for (const selector of ['.headliner-grid .game-tile', '.discovery .game-tile']) {
+          assert.equal(await page.locator(selector).first().locator('a').first().getAttribute('href'), street);
+        }
+        for (const [path, expected] of [['/games', street], ['/category/strategy', street], ['/category/casual', street], ['/category/puzzle', jelly]]) {
+          await page.goto(base + prefix + path);
+          assert.equal(await page.locator('.game-tile').first().locator('a').first().getAttribute('href'), expected);
+        }
+        await page.goto(base + street);
+        const frame = page.frameLocator('iframe[data-game-fullscreen-target]');
+        await frame.locator('#map').waitFor();
+        await frame.getByRole('button', { name: '全区地图' }).click();
+        await frame.locator('#dialog').waitFor();
+        await frame.getByRole('button', { name: '关闭' }).click();
+        await frame.locator('#advance').click();
+        if (await frame.locator('#dialog').isVisible()) await frame.getByRole('button', { name: '关闭' }).click();
+        await frame.locator('#journal').click();
+        await frame.getByRole('heading', { name: '街区账本' }).waitFor();
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+      }
+      await page.close();
+    }
+    const response = await fetch(base + '/sitemap.xml');
+    const sitemap = await response.text();
+    for (const prefix of ['', '/zh']) assert.ok(sitemap.includes('https://gamevado.com' + prefix + '/games/street-downstairs'));
+    console.log('PASS: EN/ZH desktop and mobile release order, Street map and daily ledger, sitemap inclusion');
+  } finally {
+    await browser.close();
+  }
+})().catch(error => { console.error(error); process.exitCode = 1; });

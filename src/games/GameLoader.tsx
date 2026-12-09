@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import{useI18n}from'@/i18n/LocaleContext';const Loading=()=>{const{t}=useI18n();return <p>{t.common.loading}</p>};
 const EpochLoading=()=>{const{t}=useI18n();return <div role="status" style={{minHeight:1500,padding:32,background:'#101e2b',borderRadius:18}}>{t.common.loading}</div>};
 const map={
+  "street-downstairs":dynamic(()=>import("./street-downstairs/Game"),{ssr:false,loading:Loading}),
   "jelly-worms":dynamic(()=>import("./jelly-worms/Game"),{ssr:false,loading:Loading}),
   "veyron-coastal-run":dynamic(()=>import("./veyron-coastal-run/Game"),{ssr:false,loading:Loading}),
   wanchao:dynamic(()=>import("./wanchao/Game"),{ssr:false,loading:Loading}),
