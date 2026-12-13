@@ -48,14 +48,19 @@ return [...shuffled(pool.filter(d=>d.id!==reserved.id)).slice(0,4),reserved].map
 let revealedCount=0;
 function revealNext(){
  if(revealedCount>=current.length)return;
- const el=$('#revealed').children[revealedCount];el.hidden=false;el.classList.add('arrive');sounds.card(current[revealedCount].r);revealedCount++;
+ const grid=$('#revealed'),el=grid.children[revealedCount],rarity=current[revealedCount].r;
+ if(!el)return;
+ for(const item of grid.children)item.classList.remove('latest-reveal');
+ el.hidden=false;el.classList.add('arrive','latest-reveal');revealedCount++;
+ const back=$('#reveal-back');if(back)back.hidden=true;
  $('#reveal-progress').textContent=`已揭开 ${revealedCount} / ${current.length} 张`;
  $('#reveal-next').hidden=revealedCount===current.length;$('#reveal-all').hidden=revealedCount===current.length;
  $('#revealed').classList.toggle('card-fan',revealedCount===current.length);
  $('#revealed').classList.toggle('sequential',revealedCount<current.length);
  if(revealedCount===current.length)$('#done').focus({preventScroll:true});
+ try{sounds.card(rarity)}catch{/* Optional audio must not block revealing cards. */}
 }
-function revealAll(){while(revealedCount<current.length)revealNext()}
+function revealAll(){while(revealedCount<current.length){const before=revealedCount;revealNext();if(revealedCount===before)break}}
 async function openPack(){
  if(busy||$('#reveal').open)return;
  if(selectedPack.id==='expert'&&!expertUnlocked()){showToast('先发现 20 个不同基础单词，即可解锁词根实验室。');return}
@@ -64,12 +69,13 @@ async function openPack(){
  if(state.daily.remaining>0)state.daily.remaining--;else state.bonus--;
  // Award and consume together before animation: reloads cannot lose a paid-for pack.
  let fresh=0;for(const c of current){const k=c.d.id+'-'+c.d.grade,v=c.d.id+'-'+c.r;if(!state.cards[k])fresh++;state.cards[k]=(state.cards[k]||0)+1;state.variants[v]=(state.variants[v]||0)+1}
- state.packs++;save();sounds.tear(1);$('#pack').classList.add('opening');
+ state.packs++;save();try{sounds.tear(1)}catch{/* Continue without sound. */}$('#pack').classList.add('opening');
  await new Promise(r=>setTimeout(r,matchMediaSafe()?0:800));
  $('#revealed').innerHTML='';$('#revealed').className='grid sequential';revealedCount=0;
  current.forEach((c,i)=>{const el=card(c.d,c.d.grade,false,{rarity:c.r});el.hidden=true;el.style.setProperty('--fan-index',i);$('#revealed').append(el)});
  let controls=$('#reveal-controls');if(!controls){controls=document.createElement('div');controls.id='reveal-controls';controls.innerHTML='<p id="reveal-progress" aria-live="polite"></p><button class="primary" id="reveal-next">揭开下一张</button><button class="text" id="reveal-all">全部揭开</button>';$('#revealed').before(controls)}
  $('#reveal-next').onclick=revealNext;$('#reveal-all').onclick=revealAll;$('#reveal-next').hidden=false;$('#reveal-all').hidden=false;
+ let back=$('#reveal-back');if(!back){back=document.createElement('button');back.id='reveal-back';back.type='button';back.innerHTML='<span>WORDLINGS / 5 CARDS</span><strong>点击揭开卡片</strong>';$('#revealed').before(back)}back.hidden=false;back.onclick=revealNext;
  $('#reveal-progress').textContent='5 张卡已收入收藏 · 点击逐张揭开';$('#done').textContent='完成 · 已自动保存';$('#reveal .hint').textContent='逐张揭开或全部展开；关闭窗口也会保留整包收藏。卡片可翻面、朗读。';
  $('#reveal-title').textContent=`${openingPack.name} · ${fresh} 个新单词 · 剩余 ${credits()} 次`;
  $('#reveal').showModal();$('#reveal-next').focus();$('#pack').classList.remove('opening');if(typeof resetTear==='function')resetTear();$('#open').disabled=false;busy=false;
