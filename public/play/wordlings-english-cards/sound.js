@@ -1,0 +1,9 @@
+// Three independent sound channels: plastic tear, card reveal, practice feedback.
+const sounds={enabled:true,ctx:null,lastTear:-Infinity,
+ unlock(){if(!this.enabled)return null;const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{this.ctx=this.ctx||new C();if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});return this.ctx}catch{return null}},
+ tear(progress=.8){const c=this.unlock();if(!c)return;let now=c.currentTime;if(now-this.lastTear<.055)return;this.lastTear=now;let length=.14+progress*.12,buffer=c.createBuffer(1,Math.ceil(c.sampleRate*length),c.sampleRate),a=buffer.getChannelData(0);for(let i=0;i<a.length;i++){let v=Math.random()*2-1;a[i]=v*(.35+.65*Math.abs(Math.sin(i*.008)))*Math.pow(1-i/a.length,1.5)}let source=c.createBufferSource(),filter=c.createBiquadFilter(),gain=c.createGain();source.buffer=buffer;filter.type='bandpass';filter.frequency.value=1200+progress*2500;filter.Q.value=.7;gain.gain.value=.24;source.connect(filter).connect(gain).connect(c.destination);source.start();source.stop(now+length)},
+ tone(f,time,duration,volume=.08){const c=this.unlock();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.setValueAtTime(f,time);o.frequency.exponentialRampToValueAtTime(f*1.012,time+duration);g.gain.setValueAtTime(0,time);g.gain.linearRampToValueAtTime(volume,time+.012);g.gain.exponentialRampToValueAtTime(.0001,time+duration);o.connect(g).connect(c.destination);o.start(time);o.stop(time+duration+.01)},
+ card(grade){const c=this.unlock();if(!c)return;let n=c.currentTime;this.tone(grade==='SSR'?880:660,n,.2,.065);this.tone(grade==='SSR'?1320:990,n+.06,.3,.045);if(grade==='SSR')this.tone(1760,n+.13,.5,.025)},
+ correct(){const c=this.unlock();if(c){this.tone(523.25,c.currentTime,.17);this.tone(783.99,c.currentTime+.1,.26)}},
+ wrong(){const c=this.unlock();if(c)this.tone(220,c.currentTime,.16,.05)}
+};

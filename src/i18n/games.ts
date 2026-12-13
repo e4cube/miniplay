@@ -1,3 +1,4 @@
+import {wordlingsZh} from '@/data/wordlings-english-cards';
 import {apocalypse30Zh} from '@/data/apocalypse30';
 import {streetDownstairsZh} from '@/data/street-downstairs';
 import {jellyWormsZh} from '@/data/jelly-worms';
@@ -8,6 +9,7 @@ import {lifeAtlasZh} from '@/data/life-atlas';
 import{games,type Game}from'@/data/games';import type{Locale}from'./config';import{phase2Zh}from'./phase2-games.zh';import{zhLongContent}from'./games.zh-content';
 type LocalizedFields=Pick<Game,'title'|'shortDescription'|'description'|'controls'|'seoTitle'|'seoDescription'|'howTo'|'tips'|'faq'>;
 const zh:Record<string,LocalizedFields>={
+'wordlings-english-cards':wordlingsZh,
 'apocalypse30':apocalypse30Zh,
 'street-downstairs':streetDownstairsZh,
 'jelly-worms':jellyWormsZh,

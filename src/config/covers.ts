@@ -1,5 +1,6 @@
 const base='/assets/covers/';
 export const gameCovers:Record<string,string>={
+'wordlings-english-cards':base+'wordlings-english-cards.svg',
 'apocalypse30':base+'apocalypse30.svg',
 'street-downstairs':base+'street-downstairs.webp',
 'jelly-worms':base+'jelly-worms.webp',
