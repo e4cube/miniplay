@@ -18,3 +18,7 @@ Game implementations use original maps and media. Battle Tanks selectively reuse
 
 ## Starlight Keeper
 Original game and illustrations © 2026 jin123yi123-sudo. All rights reserved. Public files are the minified browser distribution; authoring sources are maintained separately. Three.js 0.170.0 is MIT licensed; its full license is included at /play/starlight-keeper/THREE-LICENSE.txt. Historical melodies are newly synthesized arrangements, without third-party recordings.
+
+## Clock Out 3D
+
+The bundled browser build includes Three.js (MIT), Rapier (Apache-2.0), and Vite runtime helpers (MIT). See [the bundled notices](public/play/clock-out-3d/THIRD_PARTY_LICENSES.txt).

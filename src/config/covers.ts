@@ -1,5 +1,6 @@
 const base='/assets/covers/';
 export const gameCovers:Record<string,string>={
+'clock-out-3d':base+'clock-out-3d.webp',
 'wordlings-english-cards':base+'wordlings-english-cards.svg',
 'apocalypse30':base+'apocalypse30.svg',
 'street-downstairs':base+'street-downstairs.webp',

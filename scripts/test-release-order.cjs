@@ -10,19 +10,23 @@ const { chromium } = require('@playwright/test');
     for (const viewport of [{ width: 1366, height: 768 }, { width: 375, height: 812 }]) {
       const page = await browser.newPage({ viewport, hasTouch: viewport.width === 375, isMobile: viewport.width === 375 });
       for (const prefix of ['', '/zh']) {
+        const clockOut = prefix + '/games/clock-out-3d';
         const apocalypse = prefix + '/games/apocalypse30';
         const street = prefix + '/games/street-downstairs';
         const jelly = prefix + '/games/jelly-worms';
         await page.goto(base + (prefix || '/'));
         await page.locator('#latest-home-title').waitFor();
-        assert.match(await page.locator('#latest-home-title').innerText(), /Last 30 Days|末日前30天/);
+        assert.match(await page.locator('#latest-home-title').innerText(), /Clock Out 3D|暴力下班/);
         for (const selector of ['.headliner-grid .game-tile', '.discovery .game-tile']) {
-          assert.equal(await page.locator(selector).first().locator('a').first().getAttribute('href'), apocalypse);
+          assert.equal(await page.locator(selector).first().locator('a').first().getAttribute('href'), clockOut);
         }
-        for (const [path, expected] of [['/games', apocalypse], ['/category/strategy', apocalypse], ['/category/casual', apocalypse], ['/category/puzzle', jelly]]) {
+        for (const [path, expected] of [['/games', clockOut], ['/category/action', clockOut], ['/category/strategy', apocalypse], ['/category/casual', street], ['/category/puzzle', jelly]]) {
           await page.goto(base + prefix + path);
           assert.equal(await page.locator('.game-tile').first().locator('a').first().getAttribute('href'), expected);
         }
+        await page.goto(base + clockOut);
+        await page.frameLocator('iframe[data-game-fullscreen-target]').locator('#challenges').waitFor();
+        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
         await page.goto(base + apocalypse);
         await page.frameLocator('iframe[data-game-fullscreen-target]').getByRole('button', {name:/醒来/}).waitFor();
         await page.goto(base + street);

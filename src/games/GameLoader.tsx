@@ -3,6 +3,7 @@ import dynamic from "next/dynamic";
 import{useI18n}from'@/i18n/LocaleContext';const Loading=()=>{const{t}=useI18n();return <p>{t.common.loading}</p>};
 const EpochLoading=()=>{const{t}=useI18n();return <div role="status" style={{minHeight:1500,padding:32,background:'#101e2b',borderRadius:18}}>{t.common.loading}</div>};
 const map={
+  "clock-out-3d":dynamic(()=>import("./clock-out-3d/Game"),{ssr:false,loading:Loading}),
   "wordlings-english-cards":dynamic(()=>import("./wordlings-english-cards/Game"),{ssr:false,loading:Loading}),
   "apocalypse30":dynamic(()=>import("./apocalypse30/Game"),{ssr:false,loading:Loading}),
   "street-downstairs":dynamic(()=>import("./street-downstairs/Game"),{ssr:false,loading:Loading}),
