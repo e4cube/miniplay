@@ -3,6 +3,7 @@
 const E=window.Street,$=x=>document.getElementById(x),canvas=$('map'),M=window.StreetMap(canvas,E);
 const KEY='street-downstairs-save-v2', OLD='street-downstairs-save-v1', fmt=x=>'¥'+x.toLocaleString('zh-CN'),D=$('dialog'), B=E.B;
 let s=E.create();try{const newer=JSON.parse(localStorage.getItem(KEY));s=E.validSave(newer)?newer:E.migrate(JSON.parse(localStorage.getItem(OLD)));}catch{}
+let overview=false,overviewHit=null;
 let mode='shop',cat='商业',area=s.owned.includes(s.view)?s.view:4,sel=null,kb=null,plan=null,notice='',stored=true;
 function save(){try{s.view=area;localStorage.setItem(KEY,JSON.stringify(s));stored=true;}catch{stored=false;}}
 const btn=(id,label,cls='btn')=>'<button class="'+cls+'" type="button" id="'+id+'">'+label+'</button>';
@@ -35,20 +36,22 @@ function render(){
  const st=E.stat(s), d=E.districts[area], built=s.tiles.filter(t=>!t.resident&&E.district(t.x,t.y)===area).length;
  $('stats').innerHTML=[['今天','第 '+s.day+' 天'],['街区资金',fmt(s.cash)],['入住',st.people+' 户'],['满意度',s.mood+' / 100']].map(([n,v])=>'<div><span>'+n+'</span><strong>'+v+'</strong></div>').join('');
  $('areaName').textContent=d.name+' · '+s.owned.length+'/9 片区';$('areaTag').textContent=d.name;
- $('areaHint').textContent=built?('64 格 · 已用 '+built+' 格 · 空地 '+(64-built)+' 格'):'新片区 · 从相邻片区把道路接进来';
+ $('overview').textContent=overview?'返回建设':'街区全景';
+ if(overview){$('areaTag').textContent='街区全景 · '+s.owned.length+'/9';$('areaName').textContent='我的街区 · '+s.owned.length+'/9 片区';}
+ $('areaHint').textContent=overview?'点击任意已开放片区进入建设':built?('64 格 · 已用 '+built+' 格 · 空地 '+(64-built)+' 格'):'新片区 · 从相邻片区把道路接进来';
  $('proposal').textContent='居民来信'+(s.events.length?' '+s.events.length:'');
  $('news').textContent=s.logs[0]?.txt||'今天一切顺利。';
  $('save').textContent=stored?'本机自动存档 · 无真实广告':'存档不可用 · 请勿刷新';tools();info();seasonBar(st);bonusBar();
 }
-$('cats').innerHTML=['基础','商业','公共'].map(c=>'<button type="button" data-cat="'+c+'">'+c+'</button>').join('');
+$('cats').innerHTML=[...new Set(Object.values(B).map(b=>b[2]))].map(c=>'<button type="button" data-cat="'+c+'">'+c+'</button>').join('');
 $('cats').onclick=ev=>{const el=ev.target.closest('[data-cat]');if(!el)return;cat=el.dataset.cat;if(B[mode]?.[2]!==cat)mode=Object.keys(B).find(t=>B[t][2]===cat);notice='';render();};
 $('tools').onclick=ev=>{const el=ev.target.closest('[data-build]');if(!el)return;mode=el.dataset.build;const b=B[mode];notice=E.canBuildType(s,mode)?b[1]+' · '+b[3]:'入住达到 '+b[9]+' 户后解锁'+b[1]+'。';render();};
 const local=()=>E.districts[area];
-canvas.onclick=ev=>{const b=canvas.getBoundingClientRect(),p=M.hit((ev.clientX-b.left)*canvas.width/b.width,(ev.clientY-b.top)*canvas.height/b.height),d=local();if(p){sel={x:p.x+d.x*8,y:p.y+d.y*8};kb=null;notice='';render();}};
-canvas.onkeydown=ev=>{const d=local(),x=d.x*8,y=d.y*8,p=kb??sel??{x:x+2,y:y+2},del={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[ev.key];if(del){ev.preventDefault();kb={x:Math.max(x,Math.min(x+7,p.x+del[0])),y:Math.max(y,Math.min(y+7,p.y+del[1]))};}else if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();sel=p;render();}};
+canvas.onclick=ev=>{const b=canvas.getBoundingClientRect();if(overview){const p=overviewHit?.hit((ev.clientX-b.left)*canvas.width/b.width,(ev.clientY-b.top)*canvas.height/b.height);if(p){const d=E.district(p.x,p.y);if(s.owned.includes(d)){overview=false;area=d;sel=null;kb=null;save();render();}else atlas();}return;}const p=M.hit((ev.clientX-b.left)*canvas.width/b.width,(ev.clientY-b.top)*canvas.height/b.height),d=local();if(p){sel={x:p.x+d.x*8,y:p.y+d.y*8};kb=null;notice='';render();}};
+canvas.onkeydown=ev=>{if(overview){if(ev.key==='Enter'||ev.key==='Escape'){ev.preventDefault();overview=false;render();}return;}const d=local(),x=d.x*8,y=d.y*8,p=kb??sel??{x:x+2,y:y+2},del={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[ev.key];if(del){ev.preventDefault();kb={x:Math.max(x,Math.min(x+7,p.x+del[0])),y:Math.max(y,Math.min(y+7,p.y+del[1]))};}else if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();sel=p;render();}};
 canvas.onblur=()=>{kb=null;};
 function open(markup){D.innerHTML=markup;if(!D.open){window.frameElement?.scrollIntoView({block:'start'});D.showModal();}const close=D.querySelector('[data-close]');if(close)close.onclick=()=>D.close();}
-function visit(d){area=d.id;sel=null;kb=null;notice='';D.close();save();render();}
+function visit(d){overview=false;area=d.id;sel=null;kb=null;notice='';D.close();save();render();}
 function atlas(){
  open('<span class="section-label">24 × 24 · 9 个片区</span><h2>全区地图</h2><p>从梧桐路向外扩建。达到入住要求、接壤并付地价，即可解锁。切换片区不会消耗资金。</p><div class="districts">'+E.districts.map(d=>{
   const owned=s.owned.includes(d.id),state=E.land(s,d.id);
@@ -61,6 +64,21 @@ function atlas(){
  };
 }
 $('atlas').onclick=atlas;
+ $('overview').onclick=()=>{overview=!overview;sel=null;kb=null;notice='';render();};
+ $('shareProgress').onclick=()=>{
+  const q=E.stat(s),built=s.tiles.filter(a=>!a.resident&&a.t!=='road').length,street=document.createElement('canvas'),renderer=window.StreetMap(street,E);street.width=1440;street.height=960;renderer.overview(s,0,false);
+  const poster=document.createElement('canvas');poster.width=1440;poster.height=1440;const g=poster.getContext('2d');
+  g.fillStyle='#fff8e9';g.fillRect(0,0,1440,1440);g.fillStyle='#254c3a';g.textAlign='center';g.font='bold 68px sans-serif';g.fillText('楼下那条街 · 我的街区',720,102);g.font='32px sans-serif';g.fillText('从梧桐路出发，一起把街区建起来。',720,158);
+  g.drawImage(street,48,190,1344,896);g.font='bold 40px sans-serif';g.fillText('第 '+s.day+' 天   ·   '+s.owned.length+'/9 片区   ·   '+built+' 处建筑',720,1160);g.font='36px sans-serif';g.fillText(q.people+' 户居民   ·   满意度 '+s.mood+'/100',720,1225);g.font='28px sans-serif';g.fillText('GameVado  |  gamevado.com',720,1340);
+  open('<span class="section-label">建设成果 · 当前存档</span><h2>我的街区明信片</h2><p>保存图片，或分享到微信、小红书。长按图片也可保存。</p><img id="poster" alt="当前街区的全景建设成果海报" style="width:100%;display:block;border-radius:8px"><p id="shareStatus" aria-live="polite"></p><menu>'+btn('savePoster','保存海报')+btn('nativeShare','分享','btn ghost')+btn('copyProgress','复制进度码','btn ghost')+closeBtn+'</menu>');
+  const url=poster.toDataURL('image/png');$('poster').src=url;
+  $('savePoster').onclick=()=>{const a=document.createElement('a');a.href=url;a.download='street-day-'+s.day+'.png';a.click();};
+  const share=$('nativeShare'),status=$('shareStatus');share.disabled=true;
+  poster.toBlob(blob=>{if(!blob||!share.isConnected)return;const file=new File([blob],'street-day-'+s.day+'.png',{type:'image/png'});if(!navigator.share||!navigator.canShare?.({files:[file]})){status.textContent='当前浏览器不支持直接分享图片，请保存或长按海报。';return;}share.disabled=false;share.onclick=async()=>{try{await navigator.share({files:[file],title:'楼下那条街 · 我的街区'});}catch(e){if(e.name!=='AbortError')status.textContent='分享失败，请保存海报。';}};},'image/png');
+  const snapshot=JSON.stringify({v:1,day:s.day,mood:s.mood,owned:s.owned,tiles:s.tiles.filter(a=>!a.resident).map(({x,y,t,n})=>({x,y,t,n}))});
+  $('copyProgress').onclick=async()=>{try{await navigator.clipboard.writeText(snapshot);status.textContent='已复制街区布局与进度数据（不含资金或来信）。';}catch{const field=document.createElement('textarea');field.value=snapshot;field.readOnly=true;field.style.width='100%';status.replaceChildren(field);field.select();}};
+ };
+
 $('advance').onclick=()=>{const had=s.events.length,x=E.next(s);notice='日结 '+(x.net>=0?'+':'−')+fmt(Math.abs(x.net))+(s.events.length?' · 有 '+s.events.length+' 封居民来信':' · 账本可查看明细');save();render();if(!had&&s.events.length)letters();};
 function letters(){
  open('<span class="section-label">邻里信箱 · 第 '+s.day+' 天</span><h2>居民来信</h2>'+(s.events.length?'<div class="letters">'+s.events.map(a=>'<button type="button" data-letter="'+a.id+'"><b>'+E.byId[a.id].title+'</b><br><small>第 '+a.day+' 天收到</small></button>').join('')+'</div>':'<p>暂时没有待处理的来信。不同设施、入住和扩建会带来新事件。</p>')+'<menu>'+closeBtn+'</menu>');
@@ -112,6 +130,6 @@ function bonusBar(){
 }
 $('bonus').onclick=()=>{const n=E.claimBonus(s);if(!n)return;sel=null;notice='试玩奖金 '+fmt(n)+' 已入账，不计入经营盈利。';save();render();};
 $('goals').onclick=goals;
-$('reset').onclick=()=>{open('<h2>重开小区？</h2><p>这会覆盖此浏览器里的当前进度和经营报告。原 V0.1 存档不会被删除。</p><menu>'+btn('resetOk','确认重开')+closeBtn+'</menu>');$('resetOk').onclick=()=>{s=E.create();mode='shop';cat='商业';area=4;sel=null;kb=null;notice='';D.close();save();render();};};
-save();render();let prev=-999;function loop(t){if(t-prev>95){prev=t;M.draw(s,mode,sel,kb,t,local(),plan);}requestAnimationFrame(loop);}requestAnimationFrame(loop);
+$('reset').onclick=()=>{open('<h2>重开小区？</h2><p>这会覆盖此浏览器里的当前进度和经营报告。原 V0.1 存档不会被删除。</p><menu>'+btn('resetOk','确认重开')+closeBtn+'</menu>');$('resetOk').onclick=()=>{s=E.create();overview=false;mode='shop';cat='商业';area=4;sel=null;kb=null;notice='';D.close();save();render();};};
+save();render();let prev=-999;function loop(t){if(t-prev>95){prev=t;if(overview)overviewHit=M.overview(s,t);else M.draw(s,mode,sel,kb,t,local(),plan);}requestAnimationFrame(loop);}requestAnimationFrame(loop);
 })();
