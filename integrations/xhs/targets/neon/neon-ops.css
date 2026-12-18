@@ -1,0 +1,9 @@
+#neon-ops[hidden],#neon-ops-complete[hidden]{display:none!important}
+#neon-ops{margin:14px 0;padding-top:12px;border-top:1px solid #517a79;color:#d3efed}
+#neon-ops h2{font-size:16px;margin:0 0 6px;color:#9bf0d7}
+#neon-ops [data-xhs-action]{font-size:13px;min-height:44px}
+#neon-ops label{display:block;font-size:13px;margin:8px 0}
+#neon-ops textarea{display:block;width:100%;min-height:52px;margin-top:4px;resize:vertical;user-select:text;-webkit-user-select:text}
+#neon-ops [role=status]{font-size:13px;line-height:1.5;min-height:1.5em}
+#neon-ops-complete{margin-left:6px}
+@media(max-height:470px){#neon-ops h2{font-size:14px}.overlay-card #neon-ops-complete{min-height:38px}}
