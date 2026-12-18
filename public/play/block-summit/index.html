@@ -31,8 +31,8 @@ h1{color:#e5f7eb;font-size:clamp(29px,9vw,46px);line-height:1.05;letter-spacing:
 <nav id="controls" aria-label="触控操作" hidden><button class="key" type="button" id="left" aria-label="向左移动">‹</button><button class="key" type="button" id="right" aria-label="向右移动">›</button><button class="key" type="button" id="jump">跳跃 ↑</button></nav>
 <section id="overlay" role="dialog" aria-modal="true" aria-labelledby="name"><article>
 <div class="eyebrow" id="small">峰线系列 / 01　·　GAMEVADO</div>
-<div class="hero"><h1 id="name">方块登顶</h1><svg viewBox="0 0 72 72" aria-hidden="true"><rect x="1" y="1" width="70" height="70" rx="15" fill="#1d414a" stroke="#7bafa4"/><path d="m6 58 18-23 12 11 16-28 14 40" fill="none" stroke="#83a878" stroke-width="2"/><circle cx="52" cy="17" r="8" fill="#efdd9f" opacity=".7"/><rect x="19" y="24" width="19" height="19" rx="4" fill="#c4f8b5"/><path d="M24 32v4m8-4v4" stroke="#254d42" stroke-width="2" stroke-linecap="round"/></svg></div>
-<p class="copy" id="desc">踏着岩台穿过云带，抓准移动平台的节奏，把方块送上峰顶。失足可以立即重试。</p>
+<div class="hero"><h1 id="name">方块登顶</h1><svg viewBox="0 0 72 72" aria-hidden="true"><rect x="1" y="1" width="70" height="70" rx="15" fill="#1d414a" stroke="#7bafa4"/><path d="m6 58 18-23 12 11 16-28 14 40" fill="none" stroke="#83a878" stroke-width="2"/><circle cx="52" cy="17" r="8" fill="#efdd9f" opacity=".7"/><g transform="translate(36 60) scale(1.07)"><path d="M-3-12C-6-9-6-4-5-2q-4 1-3 2h6q1-2 1-7h2Q2-2 2 0h6q1-1-3-2q1-6-2-10" fill="#846332"/><path d="M-6-22q-6 4-5 12q1 2 3 0l3-10m11-2q6 4 5 12q-1 2-3 0l-3-10" fill="#d8a63c"/><path d="M0-36c-4.5 0-6 4-6 8v4c0 4-4 6-4 14c0 5 4 7 10 7s10-2 10-7c0-8-4-10-4-14v-4c0-4-1.5-8-6-8" fill="#f6c752"/><path d="M0-24c-4 0-8 4-8 9c0 3 3 4 8 4s8-1 8-4c0-5-4-9-8-9" fill="#f9e3b2"/><circle cx="-2.7" cy="-32" r="1.6" fill="#72976a"/><circle cx="2.7" cy="-32" r="1.6" fill="#72976a"/><circle cx="-2.58" cy="-32" r=".87" fill="#253a2e"/><circle cx="2.82" cy="-32" r=".87" fill="#253a2e"/><path d="M-1.4-29.2h2.7" stroke="#876027" stroke-width=".55"/></g></svg></div>
+<p class="copy" id="desc">踏着岩台穿过云带，抓准移动平台的节奏，和小梨团一起登顶。失足可以立即重试。</p>
 <div class="pills" id="chapters"><span>01 岩足营地</span><span>02 云桥</span><span>03 天线脊</span></div>
 <button id="start" type="button">开始攀登</button><p id="helpLine">手机：按住方向并点跳跃　·　电脑：方向键 + 空格</p>
 </article></section></main>
@@ -73,7 +73,7 @@ function resize(){
  canvas.width=Math.round(W*dpr); canvas.height=Math.round(H*dpr);g.setTransform(dpr,0,0,dpr,0,0);
  scale=Math.min((W-6)/WORLD,Math.max(.5,(H-110)/360),1.5);draw();
 }
-function spawnPlayer(){p={x:95,y:20,vx:0,vy:0,ground:ledges[0],lift:0};}
+function spawnPlayer(){p={x:95,y:20,vx:0,vy:0,ground:ledges[0],lift:0};resetPear();}
 function retry(){
  attempts++; high=0;chapter=0;elapsed=0;camera=0;acc=0;
  for(const a of ledges)a.x=a.base;
@@ -84,7 +84,7 @@ function switchMode(next){
  $('overlay').hidden=run;$('banner').hidden=true;
  if(run){$('pause').focus({preventScroll:true});return;}
  $('name').textContent=next==='home'?'方块登顶':next==='won'?'到达峰顶！':next==='paused'?'攀登暂停':'这次差一点';
- $('desc').textContent=next==='home'?'踏着岩台穿过云带，抓准移动平台的节奏，把方块送上峰顶。失足可以立即重试。':next==='won'?'完成整条峰线。第 '+attempts+' 次登上峰顶，记录已保留。':next==='paused'?'当前位置已保留。继续后，移动台会从原来的位置恢复。':'本次攀到 '+lastHeight+' 米。路线不变，再试一次。';
+ $('desc').textContent=next==='home'?'踏着岩台穿过云带，抓准移动平台的节奏，和小梨团一起登顶。失足可以立即重试。':next==='won'?'完成整条峰线。第 '+attempts+' 次登上峰顶，记录已保留。':next==='paused'?'当前位置已保留。继续后，移动台会从原来的位置恢复。':'本次攀到 '+lastHeight+' 米。路线不变，再试一次。';
  $('start').textContent=next==='home'?'开始攀登':next==='paused'?'继续攀登':'再攀一次';
  $('chapters').hidden=next!=='home';$('helpLine').textContent=next==='paused'?'也可按 Esc 继续':'手机：按住方向并点跳跃　·　电脑：方向键 + 空格';
  if(next!=='home')$('start').focus({preventScroll:true});
@@ -133,7 +133,7 @@ function update(dt){
  if(p.ground)coyote=.105;else coyote-=dt;
  jumpBuffer-=dt;
  if(jumpBuffer>0&&coyote>0){
-  p.vy=J;p.ground=null;coyote=0;jumpBuffer=0;p.lift=1;spark(p.x+SZ*.5,p.y,'#d9f7b4');
+  p.vy=J;p.ground=null;coyote=0;jumpBuffer=0;p.lift=1;pear.air=.75;spark(p.x+SZ*.5,p.y,'#f8d68b');
  }
  const oldY=p.y;
  p.x=clamp(p.x+p.vx*dt,0,WORLD-SZ);
@@ -143,8 +143,8 @@ function update(dt){
   for(let i=ledges.length-1;i>=0;i--){
    const a=ledges[i];
    if(oldY+.1>=a.y&&p.y<=a.y&&hit(a)){
-    p.y=a.y;p.vy=0;p.ground=a;
-    if(lastGround!==a)spark(p.x+SZ*.5,p.y,ZONES[a.zone].band);
+    const impactVelocity=p.vy;p.y=a.y;p.vy=0;p.ground=a;
+    if(lastGround!==a){pear.land=clamp(-impactVelocity/318,.28,1);spark(p.x+SZ*.5,p.y,'#f5d79b');}
     high=Math.max(high,a.y-20);if(Math.floor(high)>best){best=Math.floor(high);storeBest();}
     if(a.zone!==chapter){chapter=a.zone;showBanner(ZONES[chapter].label);storeBest();}
     if(a.goal){end('won');return;}
@@ -152,6 +152,7 @@ function update(dt){
    }
   }
  }
+ posePear(dt,dir);
  p.lift*=Math.max(0,1-dt*7);
  if(!p.ground&&Math.floor(elapsed*30)!==Math.floor((elapsed-dt)*30))trail.push({x:p.x,y:p.y,t:.18});
  trail=trail.filter(t=>{t.t-=dt;return t.t>0;});
@@ -204,20 +205,146 @@ function platform(a){
   poly([[x+14*scale,top-15*scale],[x+44*scale,top-15*scale],[x+48*scale,top-10*scale],[x+44*scale,top-5*scale],[x+14*scale,top-5*scale]],'#c5d493');
  }
 }
+/* Art state never feeds into movement, collision, camera, scores or localStorage. */
+const reducedPear=typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pear={yaw:0,step:0,weight:0,land:0,air:0,direction:0};
+function resetPear(){pear.yaw=pear.step=pear.weight=pear.land=pear.air=pear.direction=0;}
+function posePear(dt,dir){
+ const {ground,vy,vx}=p;
+ const look=dir|| (Math.abs(vx)>26?Math.sign(vx):0);
+ pear.yaw+=(look-pear.yaw)*Math.min(1,dt*(look?19:8));
+ pear.direction=look;
+ const weight=ground?Math.min(1,Math.abs(vx)/135):0;
+ pear.weight+=(weight-pear.weight)*Math.min(1,dt*17);
+ pear.step+=dt*(7+Math.abs(vx)*.096);
+ pear.land*=Math.max(0,1-dt*8.8);
+ pear.air+=((ground?0:clamp(vy/475,-.45,1))-pear.air)*Math.min(1,dt*18);
+}
+function pearOval(x,y,rx,ry,fill){
+ g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fillStyle=fill;g.fill();
+}
+function pearGradient(x1,y1,x2,y2,colors){
+ const a=g.createLinearGradient(x1,y1,x2,y2);
+ for(const c of colors)a.addColorStop(c[0],c[1]);return a;
+}
+function pearPath(fill,draw){
+ g.beginPath();draw();g.closePath();g.fillStyle=fill;g.fill();
+}
+function drawPear(cx,foot,s){
+ const yaw=pear.yaw,step=pear.step,motion=reducedPear?0:pear.weight;
+ const land=reducedPear?0:pear.land,air=reducedPear?0:pear.air;
+ const spread=1+.12*land-.042*Math.max(0,air);
+ const lift=1-.15*land+.075*Math.max(0,air);
+ const face=yaw*3.45,lean=(reducedPear?0:yaw*(.049+.036*motion));
+ const t0=Math.sin(step), t1=Math.sin(step+Math.PI);
+ const bend=Math.max(0,air)*1.65;
+ g.save();
+ g.translate(cx,foot);
+ g.scale(s*spread,s*lift);
+ g.transform(1,0,-lean,1,0,0);
+ const far=yaw>=0?-1:1,near=-far;
+ const footPaint=pearGradient(0,-10,0,1,[[0,'#e1a43a'],[.54,'#af772b'],[.79,'#63522d'],[1,'#333424']]);
+ const shinPaint=pearGradient(-5,-10,4,0,[[0,'#f8c650'],[.42,'#e6aa38'],[.79,'#9b6827'],[1,'#6f5b2a']]);
+ function leg(side,wave){
+  const x=side*(4.5-.52*Math.abs(yaw))+1.05*yaw;
+  const raise=(Math.max(0,-wave)*motion*2.12)+bend*(side===near?1:.63);
+  g.save();g.translate(x,-raise);g.rotate(side*(.06+air*.085)+wave*motion*.157);
+  pearPath(shinPaint,()=>{
+   g.moveTo(-3.07,-10.35);g.bezierCurveTo(-3.05,-7.3,-2.6,-4.47,-1.39,-2.36);
+   g.bezierCurveTo(-.89,-1.44,-.43,-1.22,-.02,-1.18);g.bezierCurveTo(1.01,-1.16,1.53,-2.4,2.15,-3.96);
+   g.bezierCurveTo(3.01,-6.23,3.21,-8.38,3.02,-10.7);
+  });
+  pearPath(footPaint,()=>{
+   const tip=.67*yaw;
+   g.moveTo(-1.15,-2.84);g.bezierCurveTo(-.97,-1.92,-1.20,-1.54,-2.88+tip,-1.15);
+   g.bezierCurveTo(-4.25+tip,-.77,-3.82+tip,-.002,-2.91+tip,0);
+   g.lineTo(1.91+tip,0);g.bezierCurveTo(3.41+tip,-.06,3.77+tip,-.78,2.64+tip,-1.19);
+   g.bezierCurveTo(1.57,-1.59,1.08,-1.53,1.06,-2.78);
+  });
+  g.lineCap='round';g.lineWidth=.26;g.strokeStyle='#45412b';
+  for(const q of [-1.65,-.36,.85]){g.beginPath();g.moveTo(q+.55*yaw,-.07);g.quadraticCurveTo(q+.05+.55*yaw,-.49,q-.10+.55*yaw,-.61);g.stroke();}
+  g.restore();
+ }
+ leg(far,far<0?t0:t1);leg(near,near<0?t0:t1);
+ function arm(side,isBack){
+  const yWave=(side<0?t0:t1)*motion;
+  g.save();g.translate(side*(6.6-.45*Math.abs(yaw))-.45*yaw,-20.05);
+  g.scale(side*(isBack?(.82+.14*(1-Math.abs(yaw))):1),1);
+  g.rotate((.012+Math.max(0,air)*.24+land*.16)+yWave*.135-yaw*.075*side);
+  const a=pearGradient(-.5,0,3.26,13.2,[[0,isBack?'#ce932e':'#f9cf59'],[.38,isBack?'#dfa235':'#ecc149'],[.7,'#c39034'],[.85,'#7f6533'],[1,'#4b482a']]);
+  pearPath(a,()=>{
+   g.moveTo(-1.1,-.53);g.bezierCurveTo(.71,-.77,1.72,1.31,2.90,3.98);
+   g.bezierCurveTo(4.45,7.42,4.34,9.63,3.59,11.83);
+   g.bezierCurveTo(3.39,12.51,2.68,13.09,2.26,12.67);
+   g.bezierCurveTo(2.12,12.45,2.19,11.95,2.35,11.58);
+   g.bezierCurveTo(1.97,11.83,1.6,11.62,1.72,10.81);
+   g.bezierCurveTo(2.0,8.72,1.18,7.22,.33,5.42);
+   g.bezierCurveTo(-.75,3.24,-1.45,1.8,-1.1,-.53);
+  });
+  g.restore();
+ }
+ arm(far,true);
+ const body=g.createRadialGradient(-3.3+yaw*1.15,-24,1.25,-.4+yaw*.32,-19,17.3);
+ [[0,'#ffeb84'],[.38,'#fbd35a'],[.67,'#efb53d'],[.88,'#d4972e'],[1,'#b87e23']].forEach(c=>body.addColorStop(c[0],c[1]));
+ pearPath(body,()=>{
+  g.moveTo(face-5.25,-25.8);
+  g.bezierCurveTo(face-5.53,-30.66,face-2.68,-34.01,face+.02,-34.08);
+  g.bezierCurveTo(face+3.08,-34.17,face+5.27,-31.55,face+5.42,-27.52);
+  g.bezierCurveTo(face+5.53,-25.12,face+5.57,-23.82,7.03+yaw*.7,-20.32);
+  g.bezierCurveTo(8.74+yaw*.46,-17.43,9.41+yaw*.45,-14.72,9.21+yaw*.5,-11.84);
+  g.bezierCurveTo(8.88+yaw*.5,-7.66,5.36,-6.8,.32,-6.9);
+  g.bezierCurveTo(-5.42,-6.66,-8.4+yaw*.7,-8.7,-8.99+yaw*.51,-12.61);
+  g.bezierCurveTo(-9.60+yaw*.48,-15.43,-8.4+yaw*.63,-18.78,-6.53+yaw*.64,-21.88);
+  g.bezierCurveTo(face-5.56,-23.73,face-5.2,-24.17,face-5.25,-25.8);
+ });
+ const bx=yaw*1.84;
+ const belly=g.createRadialGradient(bx-2.6,-18.98,.46,bx,-14.1,10.15);
+ [[0,'#fff0c9'],[.50,'#f7e0af'],[.80,'#edcb89'],[1,'#d6a55e']].forEach(c=>belly.addColorStop(c[0],c[1]));
+ g.save();
+ g.translate(bx,0);g.scale(1-.18*Math.abs(yaw),1);
+ pearPath(belly,()=>{
+  g.moveTo(.35,-22.2);g.bezierCurveTo(4.62,-21.95,7.83,-18.78,8.20,-14.61);
+  g.bezierCurveTo(8.56,-11.32,4.74,-10.94,.76,-10.78);
+  g.bezierCurveTo(-2.76,-10.54,-7.93,-11.22,-8.11,-14.00);
+  g.bezierCurveTo(-8.43,-17.66,-5.15,-21.92,.35,-22.2);
+ });
+ g.restore();
+ arm(near,false);
+ const blink=reducedPear?0:(Math.floor(elapsed*100)%367>343&&Math.floor(elapsed*100)%367<351);
+ for(const side of [-1,1]){
+  const depth=side*yaw<0?.88-.43*Math.abs(yaw):1;
+  const ex=face+side*(2.48-1.14*Math.abs(yaw))+.30*yaw,ey=-30.41+.12*side*yaw;
+  if(blink){g.beginPath();g.moveTo(ex-1.05*depth,ey);g.quadraticCurveTo(ex,ey+.58,ex+1.04*depth,ey+.05);g.lineWidth=.45;g.strokeStyle='#715426';g.stroke();continue;}
+  pearOval(ex,ey-.06,1.55*depth,1.69,'#fce6a0');
+  pearOval(ex,ey,1.40*depth,1.49,'#537958');
+  pearOval(ex+.14*yaw,ey-.08,1.16*depth,1.23,'#9fbc75');
+  pearOval(ex+.18*yaw,ey+.03,.86*depth,.96,'#1f352c');
+  pearOval(ex-.28*depth,ey-.52,.30*depth,.25,'#ffffeb');
+ }
+ g.lineWidth=.42;g.lineCap='round';g.strokeStyle='#745022';
+ g.beginPath();g.moveTo(face-1.68,-27.81);g.quadraticCurveTo(face-.03,-27.94-land*.20,face+1.69,-27.67+.14*air);g.stroke();
+ g.restore();
+}
 function bot(){
  if(!p)return;
- for(const t of trail){g.globalAlpha=(t.t/.18)*.22;box(X(t.x),Y(t.y+SZ),SZ*scale,SZ*scale,'#c7f4a7');}
+ for(const t of trail){
+  g.globalAlpha=(t.t/.18)*.145;
+  pearOval(X(t.x+SZ*.5),Y(t.y+12),3.2*scale,6.3*scale,'#f8d36c');
+ }
+ for(const t of particles){
+  g.globalAlpha=t.t/t.life*.75;
+  pearOval(X(t.x),Y(t.y),Math.max(1,2.65*scale),Math.max(.72,1.18*scale),t.c);
+ }
  g.globalAlpha=1;
- for(const t of particles){g.globalAlpha=t.t/t.life;box(X(t.x),Y(t.y),Math.max(1,2.5*scale),Math.max(1,2.5*scale),t.c);}
+ const foot=Y(p.y),x=X(p.x+SZ*.5);
+ if(p.ground){
+  g.globalAlpha=.23+pear.land*.07;pearOval(x,foot+.92*scale,(9.5+pear.land*3.4)*scale,1.54*scale,'#152828');
+  if(!reducedPear&&pear.land>.31){
+   const d=(1-pear.land)*5;g.globalAlpha=(pear.land-.24)*.44;pearOval(x-10*scale-d,foot-.18*scale,3.4*scale,1.17*scale,'#ffe5a3');pearOval(x+10*scale+d,foot-.22*scale,3.6*scale,1.03*scale,'#ffe5a3');
+  }
+ }
  g.globalAlpha=1;
- const x=X(p.x),y=Y(p.y+SZ),w=SZ*scale,h=w;
- poly([[x,y+3*scale],[x+3*scale,y],[x+w-4*scale,y],[x+w,y+4*scale],[x+w,y+h-2*scale],[x+w-3*scale,y+h],[x+3*scale,y+h],[x,y+h-2*scale]],'#bcf0ac');
- box(x+3*scale,y+3*scale,w-8*scale,1.6*scale,'#efffd9');
- box(x+w-4*scale,y+6*scale,3*scale,h-9*scale,'#7aac82');
- box(x+4*scale,y+8*scale,w-10*scale,6*scale,'#345948');
- const offset=p.vx>40?1:p.vx<-40?-1:0;
- box(x+(7+offset)*scale,y+9.5*scale,2.3*scale,3*scale,'#efffc4');box(x+(12+offset)*scale,y+9.5*scale,2.3*scale,3*scale,'#efffc4');
- box(x+5*scale,y+17*scale,4*scale,1.3*scale,'#78aa7e');box(x+11*scale,y+17*scale,4*scale,1.3*scale,'#78aa7e');
+ drawPear(x,foot,scale);
 }
 function draw(){horizon();for(const a of ledges)platform(a);bot();}
 function drawHud(){
@@ -229,7 +356,7 @@ function drawHud(){
 }
 window.GV_GAME_RESULT=function(){
  const current=mode==='lost'||mode==='won'?lastHeight:Math.floor(high);
- return {title:'方块登顶',headline:mode==='won'?'方块登上了峰顶':'我的方块攀登记录',stats:[{label:'本次高度',value:current+' 米'},{label:'最佳高度',value:best+' 米'},{label:'攀登次数',value:String(attempts)}]};
+ return {title:'方块登顶',headline:mode==='won'?'小梨团登上了峰顶':'我的峰线攀登记录',stats:[{label:'本次高度',value:current+' 米'},{label:'最佳高度',value:best+' 米'},{label:'攀登次数',value:String(attempts)}]};
 };
 spawnPlayer();resize();
 window.addEventListener('resize',resize);
