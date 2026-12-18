@@ -153,9 +153,20 @@ function holdFestival(s,id){
 }
 function previewBonus(s){const q=s.statement;return q?.day===s.day-1&&!q.bonus&&q.net>0?Math.min(60,Math.floor(q.net/2)):0;}
 function claimBonus(s){const n=previewBonus(s);if(!n)return 0;s.statement.bonus=n;s.cash+=n;log(s,'领取试玩结算奖金 ¥'+n+'。没有播放广告。');return n;}
-function validSave(s){return !!s&&s.v===2&&Number.isInteger(s.day)&&s.day>=1&&Number.isFinite(s.cash)&&s.cash>=0&&Array.isArray(s.owned)&&s.owned.includes(4)&&s.owned.every(x=>districts[x])&&Array.isArray(s.tiles)&&Array.isArray(s.logs)&&Array.isArray(s.events)&&s.seen&&s.flags&&s.tiles.every(a=>valid(a.x,a.y)&&a.t in COST);}
-function migrate(old){if(validSave(old))return old;if(old?.v!==1||!Array.isArray(old.tiles)||!old.tiles.every(a=>inOld(a.x)&&inOld(a.y)&&a.t in COST)||!Number.isInteger(old.day)||old.day<1||!Number.isFinite(old.cash)||old.cash<0)return create();
- const s=create();s.day=old.day;s.cash=old.cash;s.mood=Number.isFinite(old.mood)?old.mood:s.mood;s.wait=old.wait||0;s.tiles=old.tiles.map(a=>({...a,x:a.x+8,y:a.y+8,...(a.resident?{rent:12}:{})}));s.logs=Array.isArray(old.logs)?old.logs:s.logs;s.statement=old.statement?{...old.statement,sales:old.statement.meal||0}:null;
+const record=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const validLog=x=>record(x)&&Number.isInteger(x.day)&&typeof x.txt==='string';
+const validTile=(a,coord)=>record(a)&&coord(a.x,a.y)&&Object.hasOwn(COST,a.t)&&(!B[a.t][8]||(Number.isInteger(a.n)&&a.n>=0));
+function validSave(s){
+ return record(s)&&s.v===2&&Number.isInteger(s.day)&&s.day>=1&&Number.isFinite(s.cash)&&s.cash>=0&&Number.isFinite(s.mood)
+ &&Array.isArray(s.owned)&&s.owned.includes(4)&&s.owned.every(x=>Number.isInteger(x)&&!!districts[x])&&new Set(s.owned).size===s.owned.length
+ &&Array.isArray(s.tiles)&&s.tiles.every(a=>validTile(a,valid))
+ &&Array.isArray(s.logs)&&s.logs.every(validLog)
+ &&Array.isArray(s.events)&&s.events.every(a=>record(a)&&Object.hasOwn(byId,a.id)&&Number.isInteger(a.day)&&(a.x==null||valid(a.x,a.y)))
+ &&record(s.seen)&&record(s.flags)&&(!s.fest||(record(s.fest)&&Object.hasOwn(FEST,s.fest.id)&&Number.isFinite(s.fest.cash)))
+ &&(!s.statement||(record(s.statement)&&['rent','sales','land','fees','net'].every(k=>Number.isFinite(s.statement[k]))));
+}
+function migrate(old){if(validSave(old))return old;if(old?.v!==1||!Array.isArray(old.tiles)||!old.tiles.every(a=>validTile(a,(x,y)=>inOld(x)&&inOld(y)))||!Number.isInteger(old.day)||old.day<1||!Number.isFinite(old.cash)||old.cash<0)return create();
+ const s=create();s.day=old.day;s.cash=old.cash;s.mood=Number.isFinite(old.mood)?old.mood:s.mood;s.wait=old.wait||0;s.tiles=old.tiles.map(a=>({...a,x:a.x+8,y:a.y+8,...(a.resident?{rent:12}:{})}));s.logs=Array.isArray(old.logs)?old.logs.filter(validLog):s.logs;s.statement=record(old.statement)?{...old.statement,rent:Number(old.statement.rent)||0,sales:Number(old.statement.meal)||0,land:Number(old.statement.land)||0,fees:Number(old.statement.fees)||0,net:Number(old.statement.net)||0}:null;
  if(old.proposal&&inOld(old.proposal.x)&&inOld(old.proposal.y))s.events.push({id:'careLetter',day:s.day,x:old.proposal.x+8,y:old.proposal.y+8});
  if(old.cooldown>s.day)s.seen.careLetter=old.cooldown;
  log(s,'原来的建筑和资金已迁入梧桐路。现在可以扩建周边八个片区。');return s;}
