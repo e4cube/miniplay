@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>方块登顶</title>
+<style>
+:root{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#e9f5f2;color-scheme:dark;--line:#668b906e;--mint:#b9f7c3;--deep:#101e2a}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101d2b}body{overscroll-behavior:none}
+#stage{position:relative;height:100%;height:100dvh;width:100%;max-width:1400px;margin:auto;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer;border:1px solid var(--line);background:#101e2aee;border-radius:12px;min-height:42px}button:focus-visible{outline:2px solid #eaf9a9;outline-offset:3px}button:active,[data-held="true"]{transform:translateY(2px);filter:brightness(1.18)}[hidden]{display:none!important}
+#hud{position:absolute;z-index:1;top:0;left:0;right:0;display:flex;gap:9px;align-items:start;justify-content:space-between;padding:12px 14px max(8px,env(safe-area-inset-top));padding-top:max(12px,env(safe-area-inset-top));pointer-events:none}
+.meter{background:#13272edb;border:1px solid var(--line);border-radius:12px;min-width:92px;padding:7px 10px;box-shadow:0 3px 12px #071d2c50}
+.meter strong{display:block;font-size:21px;line-height:1.02;font-variant-numeric:tabular-nums;margin-top:3px}.tiny{font:700 10px/1.2 system-ui;letter-spacing:.09em;color:#b8d2cb}
+.hudRight{display:flex;gap:6px}.hudRight button{width:50px;pointer-events:auto}.progress{height:3px;background:#789d925a;border-radius:999px;margin-top:6px;overflow:hidden}.progress span{display:block;background:var(--mint);width:0%;height:100%}
+#controls{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));display:flex;gap:10px;left:14px;right:14px;z-index:1;pointer-events:none}
+.key{width:62px;height:62px;border-color:#b3e5d581;touch-action:none;pointer-events:auto;font-size:24px;font-weight:800;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;box-shadow:0 4px #06151ad4}
+#jump{margin-left:auto;width:99px;background:var(--mint);color:#163625;border-color:#e5ffbc;font-size:17px}
+#banner{position:absolute;top:91px;left:50%;transform:translateX(-50%);z-index:1;padding:7px 12px;border-radius:8px;background:#122832e9;border:1px solid var(--line);font-size:12px;white-space:nowrap;pointer-events:none}
+#overlay{z-index:4;position:absolute;inset:0;display:grid;place-items:center;background:#091925bb;padding:12px;overflow:auto}
+article{width:100%;max-width:390px;background:#13232e;border:1px solid #7bafa487;border-radius:22px;padding:22px;box-shadow:0 24px 60px #071722b8;overflow:auto}
+.eyebrow{font:700 11px/1.2 system-ui,monospace;letter-spacing:.19em;color:#a9c8bf}.hero{display:grid;grid-template-columns:1fr 72px;gap:10px;align-items:center}
+h1{color:#e5f7eb;font-size:clamp(29px,9vw,46px);line-height:1.05;letter-spacing:-.045em;margin:13px 0 8px}.hero svg{width:72px;height:72px}.copy{font-size:14px;color:#c6ddd6;line-height:1.55;margin:9px 0 15px}
+.pills{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 14px}.pills span{border:1px solid var(--line);border-radius:6px;padding:4px 7px;font-size:11px;color:#c4dad5}
+#start{width:100%;background:var(--mint);color:#183525;font-size:16px;font-weight:850;border-color:#caffc6;min-height:46px}
+#helpLine{font:600 11px/1.5 system-ui;color:#adc3bd;text-align:center;margin:11px 0 0}
+@media(max-width:340px){.key{width:54px;height:58px}.meter{min-width:76px}.meter strong{font-size:18px}#controls{gap:7px}.hero{grid-template-columns:1fr 60px}.hero svg{width:60px}}
+@media(max-height:450px){#hud{padding:7px 9px}.meter{padding:4px 8px}.meter strong{font-size:16px}.key{height:45px;width:54px}#jump{height:45px;width:80px}#controls{bottom:8px}#banner{display:none}article{padding:13px}.hero svg{height:55px;width:55px}.copy{margin:5px 0 9px}.pills{margin-bottom:7px}h1{margin:5px 0}.eyebrow{font-size:10px}}
+</style></head>
+<body><main id="stage">
+<canvas id="c" aria-label="方块登顶攀爬路线"></canvas>
+<header id="hud"><div class="meter"><div class="tiny">本次高度</div><strong id="height">0 米</strong><div class="progress" aria-hidden="true"><span id="fill"></span></div></div><div class="hudRight"><div class="meter"><div class="tiny" id="zone">01 / 岩足营地</div><strong id="best">最佳 0</strong></div><button type="button" id="pause" aria-label="暂停游戏" hidden>Ⅱ</button></div></header>
+<div id="banner" hidden role="status"></div>
+<nav id="controls" aria-label="触控操作" hidden><button class="key" type="button" id="left" aria-label="向左移动">‹</button><button class="key" type="button" id="right" aria-label="向右移动">›</button><button class="key" type="button" id="jump">跳跃 ↑</button></nav>
+<section id="overlay" role="dialog" aria-modal="true" aria-labelledby="name"><article>
+<div class="eyebrow" id="small">峰线系列 / 01　·　GAMEVADO</div>
+<div class="hero"><h1 id="name">方块登顶</h1><svg viewBox="0 0 72 72" aria-hidden="true"><rect x="1" y="1" width="70" height="70" rx="15" fill="#1d414a" stroke="#7bafa4"/><path d="m6 58 18-23 12 11 16-28 14 40" fill="none" stroke="#83a878" stroke-width="2"/><circle cx="52" cy="17" r="8" fill="#efdd9f" opacity=".7"/><rect x="19" y="24" width="19" height="19" rx="4" fill="#c4f8b5"/><path d="M24 32v4m8-4v4" stroke="#254d42" stroke-width="2" stroke-linecap="round"/></svg></div>
+<p class="copy" id="desc">踏着岩台穿过云带，抓准移动平台的节奏，把方块送上峰顶。失足可以立即重试。</p>
+<div class="pills" id="chapters"><span>01 岩足营地</span><span>02 云桥</span><span>03 天线脊</span></div>
+<button id="start" type="button">开始攀登</button><p id="helpLine">手机：按住方向并点跳跃　·　电脑：方向键 + 空格</p>
+</article></section></main>
+<script>
+'use strict';
+(function(){
+const $=id=>document.getElementById(id),stage=$('stage'), canvas=$('c'),g=canvas.getContext('2d');
+const ZONES=[
+ {name:'岩足营地',label:'岩足营地 · 先找落点',sky:'#11252d',glow:'#44665a',mount:'#263f40',lt:'#9cbe8f',dark:'#4d6c58',band:'#a3eab2'},
+ {name:'云桥',label:'云桥 · 等移动台靠近',sky:'#17273d',glow:'#64718a',mount:'#30425d',lt:'#bfdbc7',dark:'#557879',band:'#9edee2'},
+ {name:'天线脊',label:'天线脊 · 短台之间不要急跳',sky:'#291d37',glow:'#856470',mount:'#443750',lt:'#ead9bf',dark:'#765a77',band:'#edc19b'}
+];
+const WORLD=360, SZ=23, G=1050, J=480, MS=202, STEP=1/120;
+const clamp=(v,a,b)=>Math.min(Math.max(v,a),b);
+const route=[
+ [126,66,101,0],[66,70,96,0],[121,72,94,0],[183,73,93,0],[148,75,94,0],
+ [84,75,91,0],[136,76,86,0],[188,78,81,0],[152,79,80,0],[91,80,88,0],
+ [145,82,80,22],[210,76,67,0],[175,83,76,0],[109,78,70,23],[155,81,70,0],
+ [212,81,66,0],[160,86,61,19],[111,77,77,0],[156,83,61,24],[207,83,61,0],
+ [149,82,57,18],[96,85,67,0],[150,87,55,20],[203,84,57,0],[166,86,58,14],
+ [119,86,55,0],[163,86,52,19],[212,82,51,0],[162,87,55,16],[103,85,58,0],
+ [141,85,97,0]
+];
+const ledges=[{base:0,x:0,y:20,w:WORLD,id:0,move:0,zone:0}];
+let rise=20;
+for(let i=0;i<route.length;i++){const a=route[i];rise+=a[1];ledges.push({id:i+1,base:a[0],x:a[0],y:rise,w:a[2],move:a[3],phase:i*1.6,zone:i<10?0:i<20?1:2,goal:i===route.length-1});}
+const heightGoal=rise-20;
+let W=1,H=1,scale=1,camera=0,best=0,attempts=0,lastHeight=0,high=0,elapsed=0,jumpBuffer=0,coyote=0,prev=0,acc=0,mode='home',bannerTimeout=0,chapter=0,p,trail=[],particles=[];
+const keys=Object.create(null),pads=Object.create(null);
+try{best=clamp(Number(window.localStorage.getItem('climbBest'))||0,0,1e7);}catch(e){}
+function storeBest(){try{window.localStorage.setItem('climbBest',String(best));}catch(e){}}
+function held(key){if(key==='left'&&(keys.ArrowLeft||keys.a))return true;if(key==='right'&&(keys.ArrowRight||keys.d))return true;return Object.keys(pads).some(id=>pads[id]===key);}
+function clearInput(){for(const k in keys)delete keys[k];for(const k in pads)delete pads[k];for(const k of ['left','right','jump'])$(k).dataset.held='false';jumpBuffer=0;}
+function showBanner(text){$('banner').textContent=text;$('banner').hidden=false;bannerTimeout=2.5;}
+function resize(){
+ const r=stage.getBoundingClientRect(); W=Math.max(1,r.width);H=Math.max(1,r.height);
+ const dpr=Math.min(window.devicePixelRatio||1,2);
+ canvas.width=Math.round(W*dpr); canvas.height=Math.round(H*dpr);g.setTransform(dpr,0,0,dpr,0,0);
+ scale=Math.min((W-6)/WORLD,Math.max(.5,(H-110)/360),1.5);draw();
+}
+function spawnPlayer(){p={x:95,y:20,vx:0,vy:0,ground:ledges[0],lift:0};}
+function retry(){
+ attempts++; high=0;chapter=0;elapsed=0;camera=0;acc=0;
+ for(const a of ledges)a.x=a.base;
+ particles=[];trail=[];spawnPlayer();clearInput();switchMode('run');showBanner(attempts>1?'第 '+attempts+' 次攀登':ZONES[0].label);
+}
+function switchMode(next){
+ mode=next;const run=next==='run';$('controls').hidden=!run;$('pause').hidden=!run;
+ $('overlay').hidden=run;$('banner').hidden=true;
+ if(run){$('pause').focus({preventScroll:true});return;}
+ $('name').textContent=next==='home'?'方块登顶':next==='won'?'到达峰顶！':next==='paused'?'攀登暂停':'这次差一点';
+ $('desc').textContent=next==='home'?'踏着岩台穿过云带，抓准移动平台的节奏，把方块送上峰顶。失足可以立即重试。':next==='won'?'完成整条峰线。第 '+attempts+' 次登上峰顶，记录已保留。':next==='paused'?'当前位置已保留。继续后，移动台会从原来的位置恢复。':'本次攀到 '+lastHeight+' 米。路线不变，再试一次。';
+ $('start').textContent=next==='home'?'开始攀登':next==='paused'?'继续攀登':'再攀一次';
+ $('chapters').hidden=next!=='home';$('helpLine').textContent=next==='paused'?'也可按 Esc 继续':'手机：按住方向并点跳跃　·　电脑：方向键 + 空格';
+ if(next!=='home')$('start').focus({preventScroll:true});
+}
+function end(next){lastHeight=Math.floor(high);storeBest();clearInput();switchMode(next);}
+function inGame(){return mode==='run';}
+function togglePause(){if(mode==='run'){clearInput();switchMode('paused');}else if(mode==='paused'){acc=0;switchMode('run');}}
+function requestJump(){jumpBuffer=.13;}
+function pad(id){
+ const b=$(id);
+ b.addEventListener('pointerdown',function(e){if(!inGame())return;e.preventDefault();pads[e.pointerId]=id;b.dataset.held='true';try{b.setPointerCapture(e.pointerId);}catch(_){}if(id==='jump')requestJump();});
+ function endPad(e){delete pads[e.pointerId];b.dataset.held=held(id)?'true':'false';}
+ ['pointerup','pointercancel','lostpointercapture'].forEach(k=>b.addEventListener(k,endPad));
+ b.onclick=e=>{if(e.detail===0&&id==='jump'&&inGame())requestJump();};
+}
+['left','right','jump'].forEach(pad);
+$('start').onclick=()=>mode==='paused'?togglePause():retry();
+$('pause').onclick=togglePause;
+window.addEventListener('keydown',e=>{
+ const k=e.key.toLowerCase();
+ if(k==='escape'){e.preventDefault();togglePause();return;}
+ if(mode!=='run')return;
+ if(k==='p'){if(!e.repeat)togglePause();return;}
+ if(['arrowleft','arrowright','arrowup',' ','a','d','w'].includes(k))e.preventDefault();
+ keys[e.key]=true;keys[k]=true;
+ if((k===' '||k==='arrowup'||k==='w')&&!e.repeat)requestJump();
+});
+window.addEventListener('keyup',e=>{delete keys[e.key];delete keys[e.key.toLowerCase()];});
+window.addEventListener('blur',()=>{if(inGame())togglePause();else clearInput();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&inGame())togglePause();});
+document.addEventListener('gv:xhs:opened',()=>{if(inGame())togglePause();});
+function hit(a){return p.x+SZ-3>a.x&&p.x+3<a.x+a.w;}
+function spark(x,y,color){
+ for(let i=0;i<6;i++)particles.push({x,y,vx:(i-2.5)*23,vy:45+i*13,t:.31,life:.31,c:color});
+}
+function update(dt){
+ if(!inGame())return;
+ elapsed+=dt;bannerTimeout-=dt;if(bannerTimeout<0)$('banner').hidden=true;
+ for(const a of ledges){
+  const old=a.x;
+  if(a.move)a.x=a.base+Math.sin(elapsed*(1.52+a.zone*.28)+a.phase)*a.move;
+  if(p.ground===a)p.x+=a.x-old;
+ }
+ const dir=Number(held('right'))-Number(held('left')),target=dir*MS;
+ p.vx+=(target-p.vx)*Math.min(1,dt*(p.ground?22:15));
+ if(p.ground)coyote=.105;else coyote-=dt;
+ jumpBuffer-=dt;
+ if(jumpBuffer>0&&coyote>0){
+  p.vy=J;p.ground=null;coyote=0;jumpBuffer=0;p.lift=1;spark(p.x+SZ*.5,p.y,'#d9f7b4');
+ }
+ const oldY=p.y;
+ p.x=clamp(p.x+p.vx*dt,0,WORLD-SZ);
+ p.vy-=G*dt;p.y+=p.vy*dt;
+ const lastGround=p.ground;p.ground=null;
+ if(p.vy<=0){
+  for(let i=ledges.length-1;i>=0;i--){
+   const a=ledges[i];
+   if(oldY+.1>=a.y&&p.y<=a.y&&hit(a)){
+    p.y=a.y;p.vy=0;p.ground=a;
+    if(lastGround!==a)spark(p.x+SZ*.5,p.y,ZONES[a.zone].band);
+    high=Math.max(high,a.y-20);if(Math.floor(high)>best){best=Math.floor(high);storeBest();}
+    if(a.zone!==chapter){chapter=a.zone;showBanner(ZONES[chapter].label);storeBest();}
+    if(a.goal){end('won');return;}
+    break;
+   }
+  }
+ }
+ p.lift*=Math.max(0,1-dt*7);
+ if(!p.ground&&Math.floor(elapsed*30)!==Math.floor((elapsed-dt)*30))trail.push({x:p.x,y:p.y,t:.18});
+ trail=trail.filter(t=>{t.t-=dt;return t.t>0;});
+ particles=particles.filter(t=>{t.t-=dt;t.x+=t.vx*dt;t.y+=t.vy*dt;t.vy-=220*dt;return t.t>0;});
+ // Camera is deliberately ratcheted upward: recover recent slips, then replay on a deep fall.
+ const cameraFloor=Math.max(0,p.y-Math.max(86,(H-120)*.46)/scale);
+ camera=Math.max(camera,camera+(cameraFloor-camera)*Math.min(1,dt*6));
+ if(p.y<camera-75||p.y<-65)end('lost');
+}
+function X(x){return (W-WORLD*scale)*.5+x*scale;}
+function Y(y){return H-clamp(H*.17,62,118)-(y-camera)*scale;}
+function poly(pts,color){g.fillStyle=color;g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)g.lineTo(pts[i][0],pts[i][1]);g.closePath();g.fill();}
+function box(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h);}
+function horizon(){
+ const z=ZONES[chapter],grad=g.createLinearGradient(0,0,0,H);grad.addColorStop(0,z.sky);grad.addColorStop(1,z.glow);g.fillStyle=grad;g.fillRect(0,0,W,H);
+ const px=(W*0.73),py=(H*.25),r=Math.min(65,W*.115,H*.15);
+ g.beginPath();g.arc(px,py,r,0,Math.PI*2);g.fillStyle=chapter===2?'#f3bc9c76':chapter===1?'#eff0d198':'#c6deae77';g.fill();
+ for(let i=0;i<38;i++){const x=(i*127.7)%W,y=((i*49+camera*.09)%(H*.66));box(x,y,i%5?1:2,i%5?1:2,'#e0f2d4aa');}
+ for(let i=0;i<3;i++){const d=(((camera*.045+i*37)%(H*.13))+H*.13)%(H*.13),base=H*(.61+i*.14)+d;
+  const pts=[[0,H],[0,base]];
+  for(let j=0;j<=9;j++)pts.push([j*W/9,base-Math.abs(Math.sin(j*1.34+i*2.2))*H*(.16+i*.04)]);
+  pts.push([W,H]);g.globalAlpha=.39+i*.18;poly(pts,z.mount);g.globalAlpha=1;
+ }
+ for(let i=0;i<10;i++){
+  const cx=(i*149+35)%Math.max(1,W),cy=H*.29+((i*69+camera*.115)%(H*.70));
+  g.fillStyle=chapter===1?'#e2efdf34':'#edf0c51d';
+  g.beginPath();g.ellipse(cx,cy,((i*13)%25)+20,2.8+(i%4),0,0,Math.PI*2);g.fill();
+ }
+}
+function platform(a){
+ const x=X(a.x),top=Y(a.y),w=a.w*scale,h=(a.id===0?21:12)*scale,z=ZONES[a.zone];
+ if(top<-55||top>H+40)return;
+ if(a.move){
+  const start=X(a.base-a.move),end=X(a.base+a.move+a.w);
+  g.strokeStyle='#e8dbc474';g.lineWidth=1;g.setLineDash([3,4]);g.beginPath();g.moveTo(start,top+h*1.5);g.lineTo(end,top+h*1.5);g.stroke();g.setLineDash([]);
+  box(start,top+h+1,2,7,'#d5bf9b');box(end,top+h+1,2,7,'#d5bf9b');
+ }
+ const light=a.goal?'#fbdf9f':a.move?'#e8b77e':z.lt;
+ const dark=a.goal?'#a07a4f':a.move?'#96674e':z.dark;
+ poly([[x,top],[x+w,top],[x+w-3*scale,top+h],[x+5*scale,top+h],[x+2*scale,top+h*.51]],dark);
+ box(x,top,w,3*scale,light);
+ for(let i=9;i<a.w-7;i+=11){if((i+a.id)%3===0)continue;box(x+i*scale,top+h*.51,3*scale,1.5*scale,'#172b374e');}
+ if(a.goal){
+  const post=x+w*.62;box(post,top-38*scale,2*scale,38*scale,'#f9e8b4');
+  poly([[post,top-38*scale],[post+22*scale,top-37*scale],[post+14*scale,top-31*scale],[post+22*scale,top-25*scale],[post,top-26*scale]],'#fac77b');
+  g.font='800 '+Math.max(10,12*scale)+'px system-ui';g.textAlign='center';g.fillStyle='#ffebbb';g.fillText('峰顶',x+w*.35,top-22*scale);
+ }
+ if(a.id===0){
+  box(x+15*scale,top-12*scale,2.4*scale,12*scale,'#c0dbac');
+  poly([[x+14*scale,top-15*scale],[x+44*scale,top-15*scale],[x+48*scale,top-10*scale],[x+44*scale,top-5*scale],[x+14*scale,top-5*scale]],'#c5d493');
+ }
+}
+function bot(){
+ if(!p)return;
+ for(const t of trail){g.globalAlpha=(t.t/.18)*.22;box(X(t.x),Y(t.y+SZ),SZ*scale,SZ*scale,'#c7f4a7');}
+ g.globalAlpha=1;
+ for(const t of particles){g.globalAlpha=t.t/t.life;box(X(t.x),Y(t.y),Math.max(1,2.5*scale),Math.max(1,2.5*scale),t.c);}
+ g.globalAlpha=1;
+ const x=X(p.x),y=Y(p.y+SZ),w=SZ*scale,h=w;
+ poly([[x,y+3*scale],[x+3*scale,y],[x+w-4*scale,y],[x+w,y+4*scale],[x+w,y+h-2*scale],[x+w-3*scale,y+h],[x+3*scale,y+h],[x,y+h-2*scale]],'#bcf0ac');
+ box(x+3*scale,y+3*scale,w-8*scale,1.6*scale,'#efffd9');
+ box(x+w-4*scale,y+6*scale,3*scale,h-9*scale,'#7aac82');
+ box(x+4*scale,y+8*scale,w-10*scale,6*scale,'#345948');
+ const offset=p.vx>40?1:p.vx<-40?-1:0;
+ box(x+(7+offset)*scale,y+9.5*scale,2.3*scale,3*scale,'#efffc4');box(x+(12+offset)*scale,y+9.5*scale,2.3*scale,3*scale,'#efffc4');
+ box(x+5*scale,y+17*scale,4*scale,1.3*scale,'#78aa7e');box(x+11*scale,y+17*scale,4*scale,1.3*scale,'#78aa7e');
+}
+function draw(){horizon();for(const a of ledges)platform(a);bot();}
+function drawHud(){
+ const amount=Math.floor(high)+' 米',record='最佳 '+best;
+ if($('height').textContent!==amount)$('height').textContent=amount;
+ if($('best').textContent!==record)$('best').textContent=record;
+ const section='0'+(chapter+1)+' / '+ZONES[chapter].name;if($('zone').textContent!==section)$('zone').textContent=section;
+ $('fill').style.width=Math.min(100,high/heightGoal*100)+'%';
+}
+window.GV_GAME_RESULT=function(){
+ const current=mode==='lost'||mode==='won'?lastHeight:Math.floor(high);
+ return {title:'方块登顶',headline:mode==='won'?'方块登上了峰顶':'我的方块攀登记录',stats:[{label:'本次高度',value:current+' 米'},{label:'最佳高度',value:best+' 米'},{label:'攀登次数',value:String(attempts)}]};
+};
+spawnPlayer();resize();
+window.addEventListener('resize',resize);
+function frame(t){
+ const dt=prev?Math.min(.05,(t-prev)/1000):0;prev=t;
+ if(inGame()){acc+=dt;while(acc>=STEP){update(STEP);acc-=STEP;}}
+ draw();drawHud();window.requestAnimationFrame(frame);
+}
+window.requestAnimationFrame(frame);
+})();
+</script></body></html>
