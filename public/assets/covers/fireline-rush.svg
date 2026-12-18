@@ -1,1 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><rect width="640" height="400" fill="#132b47"/><circle cx="485" cy="137" r="105" fill="#d6f8d9" opacity=".15"/><path d="M0 374L640 178v222H0z" fill="#fe6465" opacity=".18"/><text x="36" y="68" font-size="35" font-weight="800" font-family="sans-serif" fill="#d6f8d9">火力突围</text><text x="38" y="96" font-size="14" letter-spacing="2" font-family="sans-serif" fill="#d6f8d9">FIRELINE RUSH</text><path d="M303 111l29 102h-58z M171 195l22 52h-44z M450 157l22 52h-44z" fill="#d6f8d9"/><path d="M92 271h122m221 0h124" stroke="#fe6465" stroke-width="14"/><path d="M294 257h20v78h-20z" fill="#fe6465"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="火力突围 · 雾汐港">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#456e88"/><stop offset=".45" stop-color="#9cbdc2"/><stop offset=".67" stop-color="#d3d5b5"/><stop offset="1" stop-color="#506f83"/></linearGradient>
+ <linearGradient id="sea" x2=".15" y2="1"><stop stop-color="#638c91"/><stop offset="1" stop-color="#203b57"/></linearGradient>
+ <linearGradient id="road" x2=".12" y2="1"><stop stop-color="#7d8e89"/><stop offset=".51" stop-color="#52666d"/><stop offset="1" stop-color="#2b3d4c"/></linearGradient>
+ <linearGradient id="edge" x2="1" y2="0"><stop stop-color="#152b3b"/><stop offset="1" stop-color="#718883"/></linearGradient>
+ <linearGradient id="title" x2="1" y2=".25"><stop stop-color="#142b41"/><stop offset="1" stop-color="#1f4153" stop-opacity="0"/></linearGradient>
+ <radialGradient id="gold" cx=".29" cy=".24" r=".83"><stop stop-color="#fff0a0"/><stop offset=".53" stop-color="#f8c553"/><stop offset="1" stop-color="#b48231"/></radialGradient>
+ <radialGradient id="belly" cx=".33" cy=".36"><stop stop-color="#fff1cd"/><stop offset="1" stop-color="#e5bb77"/></radialGradient>
+ <linearGradient id="limb" x2=".20" y2="1"><stop stop-color="#f6c551"/><stop offset=".65" stop-color="#dd9f41"/><stop offset="1" stop-color="#4a4731"/></linearGradient>
+ <linearGradient id="teal" x2="0" y2="1"><stop stop-color="#85e7e7" stop-opacity=".58"/><stop offset="1" stop-color="#6cd9ea" stop-opacity=".13"/></linearGradient>
+ <linearGradient id="lime" x2="0" y2="1"><stop stop-color="#d0fca7" stop-opacity=".55"/><stop offset="1" stop-color="#d0fca7" stop-opacity=".11"/></linearGradient>
+</defs>
+<rect width="640" height="400" fill="url(#sky)"/>
+<circle cx="477" cy="86" r="42" fill="#ffe7a6" opacity=".26"/><circle cx="477" cy="86" r="30" fill="#fff0c2"/>
+<path d="M0 155v-27h28v12h23v-32h18v12h13v-12h29v29h50v-44h25v45h31v-30h22v22h18v-16h20v25h42v-26h13v-25h11v25h13v27h26V99h25v30h43v-18h9V92h8v19h12v30h32v-20h20v30h31v-34h19v17h24v-22h13v13h14v30z" fill="#6e8a8e" opacity=".8"/>
+<path d="M0 150h640v250H0z" fill="url(#sea)"/>
+<path d="M1 189h54m-11 15h61m-89 19h93m-82 19h67m-55 20h36m487-67h59m-81 23h53m-51 23h37m-60 17h86m-52 23h35" stroke="#d4ebd2" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>
+<path d="M55 182h116l-10 8H62z" fill="#284758" stroke="#a57869" stroke-width="2"/><path d="M63 180v-14h19v14m6 0v-8h14v8m2 0v-8h15v8m2 0v-8h15v8m2 0v-8h15v8" fill="#b7aa89"/><path d="M496 184v-35l52-28 40 39m-60-24v49m-32-36 28 2 25-31m39 40 4 26m-82-32v29" stroke="#a06d4f" stroke-width="4.8" fill="none"/><path d="M582 181v-36l20-17 33 29m-33-29v55m-20-38 20 3 23-1" stroke="#c38a60" stroke-width="3.7" fill="none"/>
+<path d="M354 133h57l196 267H143z" fill="url(#edge)"/>
+<path d="M362 133h46l159 267H188z" fill="url(#road)"/>
+<path d="m366 135-157 265m194-265 146 265" stroke="#d9be79" stroke-width="3.4" fill="none"/>
+<path d="M365 133 191 400m214-267 164 267" stroke="#9aaca0" stroke-width="2" fill="none"/>
+<path d="m382 142-2 8m-1 10-3 15m-1 10-3 17m-3 14-5 22m-3 20-8 35m-5 21-14 54m-5 19-3 11m67-257 2 8m3 11 3 13m3 11 3 18m4 14 6 21m4 17 8 29m6 25 12 39m7 29 3 11" stroke="#d7ddc0" stroke-width="2.7" stroke-opacity=".84" fill="none"/>
+<path d="m367 133-166 249m206-249 160 242m-204-242-171 236m217-236 169 229" stroke="#435d61" stroke-width="5" fill="none"/>
+<path d="m356 148-5 15m-8 4-6 17m-8 2-8 19m-8 2-10 22m-10 1-12 24m-8 4-14 27m-18 0-13 29m191-165 7 15m7 3 8 15m4 2 9 19m5 4 9 19m7 1 12 23m9 3 12 24m10 1 13 28" stroke="#e6ca80" stroke-width="3" fill="none"/>
+<path d="M335 186h43v49h-43z" fill="url(#lime)" stroke="#bce788" stroke-width="2.4"/>
+<path d="M393 186h43v49h-43z" fill="url(#teal)" stroke="#94eced" stroke-width="2.4"/>
+<path d="M332 183h48v7h-48zm58 0h49v7h-49z" fill="#2c4e56" stroke="#c1d9a7"/>
+<g fill="#f5ffeb" font-size="15" font-family="Arial,sans-serif" font-weight="800" text-anchor="middle">
+<text x="356" y="216">+1</text><text x="414" y="216">+1</text></g>
+<g transform="translate(423 256) scale(.56)"><ellipse cy="5" rx="22" ry="5" fill="#263d49"/><path d="M-17-7-23-20-13-32-6-33v-9h12v9l7 1 10 12-6 13H-17z" fill="#77647c"/><rect x="-10" y="-25" width="20" height="8" rx="4" fill="#323148"/><circle cx="-4" cy="-21" r="2" fill="#ffd087"/><circle cx="4" cy="-21" r="2" fill="#ffd087"/></g>
+<g transform="translate(467 299)"><path d="M-18-2-14-15h28l4 13z" fill="#cf9b69"/><path d="M-13-12-9-23h18l4 11z" fill="#805653"/><path d="m-13-11 7-9m1 9 7-9m1 9 7-9" stroke="#f5c178" fill="none" stroke-width="2.5"/></g>
+<path d="M389 297v-12m-6-7v-8" stroke="#dcffff" stroke-width="4" stroke-linecap="round"/>
+<g transform="translate(364 375) scale(1.53)">
+<ellipse cy="3" rx="25" ry="7" fill="#192b3d" opacity=".71"/><path d="M-9-12c-5 2-9 9-7 12 2 2 7 .2 12-4l8-10M5-10l5 8c2 5 9 5 11 1 1-2-3-5-7-7l-2-8" fill="url(#limb)"/>
+<path d="M-10-30c-4 1-9 7-11 11-2 7-1 10 2 10 2 0 2-2 3-4 2-3 6-6 8-11" fill="url(#limb)"/>
+<path d="M-10-37c-2-8 1-16 9-17 7-1 11 6 12 13 1 6 4 9 7 15 5 9 1 18-8 22-8 3-20-1-23-8-5-11 2-17 3-25z" fill="url(#gold)"/>
+<path d="M1-34c8 .1 14 7 15 14 1 5-4 9-11 9-8 0-12-3-12-9 0-6 3-13 8-14z" fill="url(#belly)"/>
+<path d="M12-28c6 0 13 7 12 11-1 3-3 6-5 4-1-1 0-2 0-3-2 0-3 0-3-2 1-3-4-4-6-6" fill="url(#limb)"/>
+<circle cx="-1.6" cy="-46.5" r="2.3" fill="#81956b"/><circle cx="6" cy="-47" r="2.35" fill="#81956b"/><circle cx="-.95" cy="-46.1" r="1.55" fill="#213b2c"/><circle cx="6.6" cy="-46.6" r="1.59" fill="#213b2c"/><circle cx="-1.5" cy="-46.9" r=".47" fill="#fff6cf"/><circle cx="6.05" cy="-47.2" r=".47" fill="#fff6cf"/><path d="M1-42h5.8" stroke="#7c592c" stroke-width=".75" stroke-linecap="round"/>
+</g>
+<path d="M0 0h419v150H0z" fill="url(#title)" opacity=".86"/>
+<path d="M26 34h36" stroke="#f2d28f" stroke-width="2.8"/>
+<text x="25" y="71" font-size="43" font-weight="900" font-family="Noto Sans CJK SC, Microsoft Yahei, sans-serif" fill="#fff0bf">火力突围</text>
+<text x="28" y="99" font-size="13" letter-spacing="4" font-weight="700" font-family="Arial,sans-serif" fill="#e6e6cf">FIRELINE RUSH</text>
+<text x="28" y="123" font-size="12" letter-spacing="2" font-family="Noto Sans CJK SC, Microsoft Yahei, sans-serif" fill="#e7d0a5">雾汐港 · 高架 01</text>
+</svg>
