@@ -1,0 +1,20 @@
+html,body{height:100%;overflow:hidden}
+main#game{max-width:none;height:100%;height:100dvh;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#fbf3df}
+.top{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top h1{font-size:clamp(17px,2.8vw,32px);white-space:nowrap;margin:0}.top .eyebrow{font-size:8px;margin:0 0 2px;white-space:nowrap}
+.top .stats{margin:0;flex:1;max-width:600px}.top .stats div{padding:3px 5px}.top .stats span{font-size:9px}.top .stats strong{font-size:clamp(11px,1.7vw,17px)}
+.top .toggle{min-height:36px;min-width:80px}
+.workspace{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(230px,32vw,350px);gap:8px}
+.workspace:has(#controlPanel[hidden]){grid-template-columns:minmax(0,1fr)}
+.scene{min-height:0;min-width:0;border-radius:10px;background:#adc1a0;box-shadow:none}
+.scene canvas{width:100%;height:100%;aspect-ratio:auto;touch-action:none;cursor:grab;image-rendering:auto}.scene canvas:active{cursor:grabbing}.scene canvas:focus-visible{outline-offset:-3px}
+#controlPanel{min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 7px 9px;border:1px solid #d4c6a2;border-radius:10px;background:#fff8e9;scrollbar-width:thin}
+#controlPanel .area-bar,.goalbar{margin:4px 0}#controlPanel .tabs{gap:3px}#controlPanel .tabs button{min-height:34px;font-size:12px;padding:4px 6px}
+#controlPanel .tools{grid-template-columns:repeat(3,minmax(0,1fr));max-height:190px}
+#controlPanel .build{min-height:52px}#controlPanel .info{min-height:44px}#controlPanel .info .actions{flex-wrap:wrap;justify-content:end}
+#controlPanel .share-row{justify-content:flex-start}#controlPanel .stats{margin:0}
+.map-controls{position:absolute;left:8px;bottom:8px;display:flex;gap:4px}
+.map-controls .btn{min-width:40px;min-height:41px;background:#fff9e7ef}
+.scene-tag,.scene-key{background:#fff8dcea;max-width:52%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(orientation:portrait) and (max-width:680px){main#game{gap:5px}.top{flex-wrap:wrap;gap:5px}.top .stats{order:3;flex-basis:100%;max-width:none}.top .toggle{margin-left:auto}.workspace{display:block;position:relative}.scene{height:100%}#controlPanel{position:absolute;right:0;top:0;bottom:0;width:min(72%,300px);z-index:2;box-shadow:-10px 0 28px #30483542}.scene-key{display:none}.top h1{white-space:normal}}
+.tools-hidden .workspace{grid-template-columns:minmax(0,1fr)}
