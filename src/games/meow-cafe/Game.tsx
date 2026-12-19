@@ -12,6 +12,7 @@ export default function Game(){
    <h2>{zh?'咖啡香，猫咪和你的慢时光':'Coffee, cats and a little time for yourself'}</h2>
    <p>{zh?'电脑点击、手机竖屏都能玩。制作饮品，陪伴猫咪，布置小店。':'Brew drinks, befriend cats and decorate your café. Play with a mouse or portrait touch controls.'}</p>
    <div style={{display:'flex',gap:12,flexWrap:'wrap',justifyContent:'center',margin:'20px 0'}}>
+    <a className="btn" href="/play/meow-cafe/night/index.html">{zh ? '3D 雨夜班 · 探索试玩' : '3D Rainy Night · Playtest'}</a>
     <a className="btn" href="/play/meow-cafe/index.html">{zh?'打开完整游戏 · 电脑 / 手机':'Open full game · Desktop / mobile'}</a>
     <button className="btn secondary" onClick={()=>setStarted(s=>!s)}>{started?(zh?'关闭试玩':'Close preview'):(zh?'在本页开始游戏':'Play here')}</button>
    </div>

@@ -1,0 +1,8 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#14232a"><title>喵呜咖啡馆 · 雨夜班</title><link rel="stylesheet" href="night.css"></head>
+<body><main id="app"><canvas id="view" aria-label="喵呜咖啡馆 3D 场景"></canvas><header><div class="stamp">M</div><div><small>MEOW CAFÉ / NIGHT SHIFT</small><h1>喵呜咖啡馆<span>雨夜班</span></h1></div><button id="sound" aria-label="切换雨声" aria-pressed="false">雨声关</button><a href="../index.html" class="classic">经典版</a></header>
+<section id="card"><div class="eyebrow">夜班手记 <time id="clock">21:40</time></div><strong id="goal">等第一位客人</strong><div id="stats"></div><div id="bearing" aria-hidden="true"></div><button id="journal">手记</button></section>
+<div id="cross" aria-hidden="true">·</div><div id="hint" aria-live="polite"></div><div id="toast" role="status"></div>
+<div id="controls"><div id="stick" aria-label="拖动行走"><i></i></div><div class="help">WASD / 方向键移动 · 拖动画面转向 · E 互动<br>手机：左下摇杆移动，拖动场景转向</div><button id="act" disabled>互动 <span>E</span></button></div>
+<div id="intro"><div class="panel"><div class="eyebrow">01 / 雨夜营业</div><h2>雨还没停，<br>先给自己留一盏灯。</h2><p>今晚不用赶时间。给客人冲咖啡，听听门外的动静。不是每件事都会写进订单里。</p><button id="start">推门，开始值班</button><p id="err" role="status" hidden>这个浏览器无法启动 3D。可打开经典版继续玩。</p></div></div>
+<dialog id="dialog" aria-labelledby="dtitle"><form method="dialog"><button class="close" aria-label="关闭">×</button></form><div class="eyebrow" id="dtag"></div><h2 id="dtitle"></h2><p id="dbody"></p><div id="choices"></div></dialog>
+</main><script type="module" src="night.mjs"></script></body></html>
