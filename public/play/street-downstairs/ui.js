@@ -45,9 +45,9 @@ function tools(){
 }
 function render(){
  const st=E.stat(s), d=E.districts[area], built=s.tiles.filter(t=>!t.resident&&E.district(t.x,t.y)===area).length;
- $('stats').innerHTML=[['今天','第 '+s.day+' 天'],['街区资金',fmt(s.cash)],['入住',st.people+' 户'],['满意度',s.mood+' / 100']].map(([n,v])=>'<div><span>'+n+'</span><strong>'+v+'</strong></div>').join('');
+ $('stats').innerHTML=[['日期','第 '+s.day+' 天'],['街区资金',fmt(s.cash)],['入住',st.people+' 户'],['满意度',s.mood+' / 100']].map(([n,v])=>'<div><span>'+n+'</span><strong>'+v+'</strong></div>').join('');
  $('areaName').textContent=d.name+' · '+s.owned.length+'/9 片区';$('areaTag').textContent=d.name;
- $('sceneKey').textContent='拖动平移 · 点地块建设';
+ $('sceneKey').textContent='拖动地图 · 点击选地';
  canvas.setAttribute('aria-label','连续街区地图。方向键选地块，回车确认，按加减键缩放。');
  $('areaHint').textContent=built?('本片区 '+built+' 处设施 · '+s.owned.length+'/9 已解锁'):'道路可直接铺到相邻已解锁街区';
  $('proposal').textContent='居民来信'+(s.events.length?' '+s.events.length:'');
@@ -59,13 +59,20 @@ $('cats').onclick=ev=>{const el=ev.target.closest('[data-cat]');if(!el)return;ca
 $('tools').onclick=ev=>{const el=ev.target.closest('[data-build]');if(!el)return;mode=el.dataset.build;const b=B[mode];notice=E.canBuildType(s,mode)?b[1]+' · '+b[3]:'入住达到 '+b[9]+' 户后解锁'+b[1]+'。';render();};
 const local=()=>E.districts[area];
 const fingers=new Map();let moved=false,firstPoint=null;
+function drawerTab(build){
+ $('buildPane').hidden=!build;$('managePane').hidden=build;
+ $('buildTab').setAttribute('aria-pressed',String(build));$('manageTab').setAttribute('aria-pressed',String(!build));
+}
+$('buildTab').onclick=()=>drawerTab(true);
+$('manageTab').onclick=()=>drawerTab(false);
+$('drawerClose').onclick=()=>{panel(true);$('panelToggle').focus();};
 function panel(hidden){$('controlPanel').hidden=hidden;$('game').classList.toggle('tools-hidden',hidden);$('panelToggle').setAttribute('aria-expanded',String(!hidden));$('panelToggle').textContent=hidden?'打开工具':'收起工具';}
 $('panelToggle').onclick=()=>panel(!$('controlPanel').hidden);
-panel(matchMedia('(orientation:portrait) and (max-width:680px)').matches);
+panel(matchMedia('(max-width: 900px)').matches);
 function clampPan(){cam.px=Math.max(-canvas.width*cam.zoom,Math.min(canvas.width*cam.zoom,cam.px));cam.py=Math.max(-canvas.height*cam.zoom,Math.min(canvas.height*cam.zoom,cam.py));}
 function point(e){const b=canvas.getBoundingClientRect();return{x:(e.clientX-b.left)*canvas.width/b.width,y:(e.clientY-b.top)*canvas.height/b.height};}
 function zoomBy(f,x=canvas.width/2,y=canvas.height/2){const next=Math.max(.65,Math.min(4.4,cam.zoom*f)),r=next/cam.zoom;cam.px=(x-canvas.width/2)*(1-r)+cam.px*r;cam.py=(y-canvas.height/2)*(1-r)+cam.py*r;cam.zoom=next;clampPan();drawMap(performance.now());}
-function select(p){if(p.district!=null){showDistrict(E.districts[p.district]);return;}area=E.district(p.x,p.y);sel=p;kb=null;notice='';panel(false);render();}
+function select(p){if(p.district!=null){showDistrict(E.districts[p.district]);return;}area=E.district(p.x,p.y);sel=p;kb=null;notice='';drawerTab(true);panel(false);render();}
 canvas.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;const p=point(e);if(!fingers.size){firstPoint=p;moved=false;}else moved=true;fingers.set(e.pointerId,p);canvas.setPointerCapture(e.pointerId);});
 canvas.addEventListener('pointermove',e=>{
  if(!fingers.has(e.pointerId))return;const prev=fingers.get(e.pointerId),p=point(e),other=[...fingers.entries()].find(([id])=>id!==e.pointerId)?.[1];
