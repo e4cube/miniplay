@@ -36,3 +36,16 @@ button:focus-visible{outline:2px solid #c18f38;outline-offset:2px}
 @media(max-width:900px){.top{padding-block:6px}.brand-mark{width:32px;height:32px}.brand-mark svg{width:22px;height:22px}.top .stats div{padding-inline:clamp(5px,2vw,15px)}}
 @media(max-height:440px) and (orientation:landscape){.drawer-head{padding-top:5px;padding-bottom:2px}.drawer-head .eyebrow{display:none}.drawer-sections button{min-height:36px;padding-block:4px}.scene .scene-tag{top:8px;left:8px}.scene .scene-key,.map-controls{bottom:8px}}
 @media(orientation:portrait) and (max-width:680px){.top{flex-wrap:wrap;gap:5px 8px}.top .stats{order:3;flex-basis:100%;justify-content:space-between;padding:2px 0}.top .stats div{flex:1}.top .toggle{margin-left:auto}.workspace{display:block;position:relative;padding:0 5px 5px}.scene{height:100%}#controlPanel{position:absolute;right:5px;top:0;bottom:5px;width:min(78%,320px);z-index:2;box-shadow:-12px 0 26px #1d382c40}.scene .scene-key{display:none}}
+/* Shop-counter colors keep game controls readable without turning the map into a dashboard. */
+.top .stats{flex:0 1 auto;margin-inline:auto;border-radius:9px;background:#f9f3df;box-shadow:0 1px 0 #87927d;color:#203a31;padding:3px 2px}
+.top .stats div{display:grid;grid-template-columns:auto auto;grid-template-rows:auto auto;align-items:center;column-gap:6px;padding-inline:clamp(6px,1.4vw,20px)}
+.top .stats div+div{border-color:#dfdcca}
+.top .stats i{display:grid;place-items:center;grid-row:1/3;width:22px;height:22px;border-radius:5px;background:#eae5ce;color:#4a5f43;font-size:11px;font-weight:800;font-style:normal}
+.top .stats div:nth-child(2) i{background:#f4dfaa;color:#654d19}.top .stats div:nth-child(3) i{background:#e0ebd8}.top .stats div:nth-child(4) i{background:#f4e1d0;color:#785049}
+.top .stats span{color:#536658}.top .stats strong{color:#263f32}
+.category-row{display:flex;align-items:stretch;gap:5px;margin:0 0 7px}.category-more{flex:1;min-width:0;display:flex}.category-more select{width:100%;min-width:0;border:1px solid #d6d5bd;border-radius:6px;background:#f5edcf;color:#304a3b;padding:0 4px;font:700 12px system-ui;min-height:38px}.sr-only{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+#controlPanel .category-row .tabs{margin:0;padding:0;overflow:visible;flex:none}#controlPanel .category-row .tabs button{min-height:38px;padding-inline:clamp(6px,1vw,13px)}
+#controlPanel .drawer-end .info{margin:0 0 6px;padding:6px 7px}
+#controlPanel .build[aria-pressed=true]{border-color:#a28647;background:#f8ebbf;box-shadow:none}
+@media(orientation:portrait) and (max-width:680px){.top .stats{flex:1 0 100%;padding:3px 6px}.top .stats div{padding-inline:5px;column-gap:3px}.top .stats i{width:16px;height:18px;font-size:9px}}
+@media(max-width:730px) and (orientation:landscape){.top .stats i{display:none}.top .stats div{display:block}.top .stats div span,.top .stats div strong{display:block}}

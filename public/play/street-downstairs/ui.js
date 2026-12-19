@@ -45,7 +45,7 @@ function tools(){
 }
 function render(){
  const st=E.stat(s), d=E.districts[area], built=s.tiles.filter(t=>!t.resident&&E.district(t.x,t.y)===area).length;
- $('stats').innerHTML=[['日期','第 '+s.day+' 天'],['街区资金',fmt(s.cash)],['入住',st.people+' 户'],['满意度',s.mood+' / 100']].map(([n,v])=>'<div><span>'+n+'</span><strong>'+v+'</strong></div>').join('');
+ $('stats').innerHTML=[['日','日期','第 '+s.day+' 天'],['¥','街区资金',fmt(s.cash)],['户','入住',st.people+' 户'],['心','满意度',s.mood+' / 100']].map(([mark,n,v])=>'<div><i aria-hidden="true">'+mark+'</i><span>'+n+'</span><strong>'+v+'</strong></div>').join('');
  $('areaName').textContent=d.name+' · '+s.owned.length+'/9 片区';$('areaTag').textContent=d.name;
  $('sceneKey').textContent='拖动地图 · 点击选地';
  canvas.setAttribute('aria-label','连续街区地图。方向键选地块，回车确认，按加减键缩放。');
@@ -54,13 +54,22 @@ function render(){
  $('news').textContent=s.logs[0]?.txt||'今天一切顺利。';
  $('save').textContent=saveBlocked?'暂无法读取存档 · 原记录未覆盖':stored?'本机自动存档 · 无真实广告':'存档写入失败 · 请勿刷新';tools();info();seasonBar(st);bonusBar();drawMap(performance.now());
 }
-$('cats').innerHTML=[...new Set(Object.values(B).map(b=>b[2]))].map(c=>'<button type="button" data-cat="'+c+'">'+c+'</button>').join('');
-$('cats').onclick=ev=>{const el=ev.target.closest('[data-cat]');if(!el)return;cat=el.dataset.cat;if(B[mode]?.[2]!==cat)mode=Object.keys(B).find(t=>B[t][2]===cat);notice='';render();};
+const categories=[...new Set(Object.values(B).map(b=>b[2]))], common=['基础','商业','住宅'];
+$('cats').innerHTML=common.map(c=>'<button type="button" data-cat="'+c+'">'+c+'</button>').join('');
+$('categoryMenu').insertAdjacentHTML('beforeend',categories.filter(c=>!common.includes(c)).map(c=>'<option>'+c+'</option>').join(''));
+function setCategory(next){
+ if(!categories.includes(next))return;cat=next;
+ if(B[mode]?.[2]!==cat)mode=Object.keys(B).find(t=>B[t][2]===cat);
+ $('categoryMenu').value=common.includes(cat)?'':cat;
+ notice='';render();
+}
+$('cats').onclick=ev=>{const el=ev.target.closest('[data-cat]');if(el)setCategory(el.dataset.cat);};
+$('categoryMenu').onchange=ev=>{if(ev.target.value)setCategory(ev.target.value);else setCategory('商业');};
 $('tools').onclick=ev=>{const el=ev.target.closest('[data-build]');if(!el)return;mode=el.dataset.build;const b=B[mode];notice=E.canBuildType(s,mode)?b[1]+' · '+b[3]:'入住达到 '+b[9]+' 户后解锁'+b[1]+'。';render();};
 const local=()=>E.districts[area];
 const fingers=new Map();let moved=false,firstPoint=null;
 function drawerTab(build){
- $('buildPane').hidden=!build;$('managePane').hidden=build;
+ $('buildPane').hidden=!build;$('managePane').hidden=build;$('info').hidden=!build;
  $('buildTab').setAttribute('aria-pressed',String(build));$('manageTab').setAttribute('aria-pressed',String(!build));
 }
 $('buildTab').onclick=()=>drawerTab(true);

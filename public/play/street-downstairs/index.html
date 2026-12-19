@@ -22,9 +22,9 @@
 <div class="drawer-sections" aria-label="工作台栏目"><button id="buildTab" type="button" aria-pressed="true" aria-controls="buildPane">建造</button><button id="manageTab" type="button" aria-pressed="false" aria-controls="managePane">经营</button></div>
 <div class="drawer-content">
 <section id="buildPane" aria-label="建造设施">
-<div id="cats" class="tabs" aria-label="建造类别"></div>
+<div class="category-row"><div id="cats" class="tabs" aria-label="常用建造类别"></div><label class="category-more"><span class="sr-only">全部建造类别</span><select id="categoryMenu"><option value="">更多 ▾</option></select></label></div>
 <div id="tools" class="tools" aria-label="选择建筑"></div>
-<div id="info" class="info" aria-live="polite"></div>
+
 </section>
 <section id="managePane" aria-label="街区经营" hidden>
 <div class="manage-links"><button class="btn ghost" type="button" id="proposal">居民来信</button><button class="btn ghost" type="button" id="shareProgress">分享成果 ↗</button><button class="btn ghost" type="button" id="journal">街区账本</button></div>
@@ -35,7 +35,7 @@
 <footer class="foot"><span id="save">本机自动存档 · 无广告</span><span><button class="linkbtn" id="reset">重开</button></span></footer>
 </section>
 </div>
-<div class="drawer-end"><button class="next" type="button" id="advance">结束今天 <span aria-hidden="true">→</span></button></div>
+<div class="drawer-end"><div id="info" class="info" aria-live="polite"></div><button class="next" type="button" id="advance">结束今天 <span aria-hidden="true">→</span></button></div>
 </aside></div>
 </main>
 <dialog id="dialog"></dialog>
