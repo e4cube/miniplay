@@ -12,20 +12,31 @@
 .festival-title{background:#f5da97;border:1px solid #cb9f59;border-radius:10px;padding:9px 10px;margin-top:8px;text-align:center}.festival-icon{font-size:24px;display:block}.festival-title h2{margin:4px 0}.report-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:10px 0}.report-grid div{border:1px solid #c4d1b4;background:#f0f3df;border-radius:7px;padding:6px 8px}.report-grid b,.report-grid small{display:block}.report-grid small{color:#4f664e;font-size:12px}
 .view-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px}.share-row{display:flex;justify-content:flex-end;margin:6px 0}.area-bar>div:first-child{flex:1}.tabs{flex-wrap:wrap;padding-bottom:4px}.tabs button{min-height:38px}.tabs button{flex:none;white-space:nowrap}.tools{max-height:188px;overflow:auto;align-content:start} @media(max-width:420px){.view-actions .btn{font-size:11px;padding:5px 6px}.tools{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
-<main>
-<header><div><p class="eyebrow">邻里经营 · 社区节</p><h1>楼下那条街</h1><p class="lede">一条由你和住户一起长大的街。</p></div><span class="edition">试玩 V0.4</span></header>
-<section id="stats" class="stats" aria-label="街区数据"></section>
-<section class="goalbar" id="goalbar" aria-label="一周目目标"><div><strong id="goalTitle">第一届社区节</strong><small id="goalHint"></small></div><button class="btn ghost" type="button" id="goals">查看目标</button></section>
-<div class="area-bar"><div><strong id="areaName"></strong><small id="areaHint"></small></div><div class="view-actions"><button class="btn ghost" type="button" id="overview">街区全景</button><button class="btn ghost" type="button" id="atlas">片区解锁</button></div></div>
-<div class="scene"><span class="scene-tag" id="areaTag">梧桐路</span><span id="sceneKey" class="scene-key">点地块预览 · 绿框为覆盖</span><canvas id="map" tabindex="0" aria-label="当前片区地图。键盘方向键选择地块，回车选中。"></canvas></div>
-<div class="share-row"><button class="btn ghost" type="button" id="shareProgress">分享建设成果 ↗</button></div><nav><h2>街区建造</h2><button class="pill" type="button" id="proposal">居民来信</button></nav>
-<div id="cats" class="tabs" aria-label="建造类别"></div>
+<link rel="stylesheet" href="landscape.css">
+<main id="game">
+<header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path fill="#f5ddac" d="M6 16 16 7l10 9v9H6z"/><path stroke="#f5ddac" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="m4 16 12-11 12 11"/><path fill="#416054" d="M14 19h5v6h-5zM8 17h4v4H8zm13 0h3v4h-3z"/></svg></span><div><p class="eyebrow">街区日记</p><h1>楼下那条街</h1></div></div><section id="stats" class="stats" aria-label="街区数据"></section><button class="btn ghost toggle" id="panelToggle" aria-controls="controlPanel" aria-expanded="true" type="button">收起工具</button></header>
+<div class="workspace">
+<div class="scene" id="scene"><div class="scene-tag"><span class="map-kicker">街区地图</span><strong id="areaTag">梧桐路</strong></div><span id="sceneKey" class="scene-key">拖动地图 · 点地块建设</span><canvas id="map" tabindex="0" aria-label="连续街区地图"></canvas><div class="map-controls" aria-label="视角工具"><button class="btn ghost" type="button" id="zoomOut" aria-label="缩小地图">−</button><button class="btn ghost" type="button" id="overview">全景</button><button class="btn ghost" type="button" id="zoomIn" aria-label="放大地图">＋</button></div></div>
+<aside id="controlPanel" aria-label="建设与经营工具">
+<div class="drawer-head"><div><p class="eyebrow">街区手册</p><h2>邻里工作台</h2></div><button class="drawer-close" type="button" id="drawerClose" aria-label="收起工具">×</button></div>
+<div class="drawer-sections" aria-label="工作台栏目"><button id="buildTab" type="button" aria-pressed="true" aria-controls="buildPane">建造</button><button id="manageTab" type="button" aria-pressed="false" aria-controls="managePane">经营</button></div>
+<div class="drawer-content">
+<section id="buildPane" aria-label="建造设施">
+<div class="category-row"><div id="cats" class="tabs" aria-label="常用建造类别"></div><label class="category-more"><span class="sr-only">全部建造类别</span><select id="categoryMenu"><option value="">更多 ▾</option></select></label></div>
 <div id="tools" class="tools" aria-label="选择建筑"></div>
-<div id="info" class="info" aria-live="polite"></div>
-<button class="next" type="button" id="advance">结算今天 · 到下一天</button>
+
+</section>
+<section id="managePane" aria-label="街区经营" hidden>
+<div class="manage-links"><button class="btn ghost" type="button" id="proposal">居民来信</button><button class="btn ghost" type="button" id="shareProgress">分享成果 ↗</button><button class="btn ghost" type="button" id="journal">街区账本</button></div>
+<div class="area-bar"><div><strong id="areaName"></strong><small id="areaHint"></small></div><div class="view-actions"><button class="btn ghost" type="button" id="atlas">片区解锁</button></div></div>
+<section class="goalbar" id="goalbar" aria-label="一周目目标"><div><strong id="goalTitle">第一届社区节</strong><small id="goalHint"></small></div><button class="btn ghost" type="button" id="goals">查看目标</button></section>
 <div class="bonus-row" id="bonusRow" hidden><span>广告位模拟，不播放广告</span><button class="linkbtn" type="button" id="bonus"></button></div>
-<section class="boardnote" aria-label="街区公告"><div><div class="section-label">邻里公告</div><p id="news"></p></div><button class="linkbtn" id="journal">账本</button></section>
+<section class="boardnote" aria-label="街区公告"><div><div class="section-label">邻里公告</div><p id="news"></p></div></section>
 <footer class="foot"><span id="save">本机自动存档 · 无广告</span><span><button class="linkbtn" id="reset">重开</button></span></footer>
+</section>
+</div>
+<div class="drawer-end"><div id="info" class="info" aria-live="polite"></div><button class="next" type="button" id="advance">结束今天 <span aria-hidden="true">→</span></button></div>
+</aside></div>
 </main>
 <dialog id="dialog"></dialog>
 <script src="engine.js"></script><script src="map.js"></script><script src="ui.js"></script></html>
