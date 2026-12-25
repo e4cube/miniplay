@@ -9,3 +9,5 @@ outputs/
 test-results/
 playwright-report/
 *.tsbuildinfo
+
+/public/play/night-shift-preview/index.html
