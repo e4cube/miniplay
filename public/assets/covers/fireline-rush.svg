@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="火力突围 · 雾汐港">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" aria-label="奶蛙突围 · 雾汐港">
 <defs>
  <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#456e88"/><stop offset=".45" stop-color="#9cbdc2"/><stop offset=".67" stop-color="#d3d5b5"/><stop offset="1" stop-color="#506f83"/></linearGradient>
  <linearGradient id="sea" x2=".15" y2="1"><stop stop-color="#638c91"/><stop offset="1" stop-color="#203b57"/></linearGradient>
@@ -40,7 +40,7 @@
 </g>
 <path d="M0 0h419v150H0z" fill="url(#title)" opacity=".86"/>
 <path d="M26 34h36" stroke="#f2d28f" stroke-width="2.8"/>
-<text x="25" y="71" font-size="43" font-weight="900" font-family="Noto Sans CJK SC, Microsoft Yahei, sans-serif" fill="#fff0bf">火力突围</text>
-<text x="28" y="99" font-size="13" letter-spacing="4" font-weight="700" font-family="Arial,sans-serif" fill="#e6e6cf">FIRELINE RUSH</text>
+<text x="25" y="71" font-size="43" font-weight="900" font-family="Noto Sans CJK SC, Microsoft Yahei, sans-serif" fill="#fff0bf">奶蛙突围</text>
+<text x="28" y="99" font-size="13" letter-spacing="4" font-weight="700" font-family="Arial,sans-serif" fill="#e6e6cf">MILK FROG BREAKOUT</text>
 <text x="28" y="123" font-size="12" letter-spacing="2" font-family="Noto Sans CJK SC, Microsoft Yahei, sans-serif" fill="#e7d0a5">雾汐港 · 高架 01</text>
 </svg>

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>方块登顶</title>
+<title>方块突围</title>
 <style>
 :root{font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:#e9f5f2;color-scheme:dark;--line:#668b906e;--mint:#b9f7c3;--deep:#101e2a}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101d2b}body{overscroll-behavior:none}
@@ -25,13 +25,13 @@ h1{color:#e5f7eb;font-size:clamp(29px,9vw,46px);line-height:1.05;letter-spacing:
 @media(max-height:450px){#hud{padding:7px 9px}.meter{padding:4px 8px}.meter strong{font-size:16px}.key{height:45px;width:54px}#jump{height:45px;width:80px}#controls{bottom:8px}#banner{display:none}article{padding:13px}.hero svg{height:55px;width:55px}.copy{margin:5px 0 9px}.pills{margin-bottom:7px}h1{margin:5px 0}.eyebrow{font-size:10px}}
 </style></head>
 <body><main id="stage">
-<canvas id="c" aria-label="方块登顶攀爬路线"></canvas>
+<canvas id="c" aria-label="方块突围攀爬路线"></canvas>
 <header id="hud"><div class="meter"><div class="tiny">本次高度</div><strong id="height">0 米</strong><div class="progress" aria-hidden="true"><span id="fill"></span></div></div><div class="hudRight"><div class="meter"><div class="tiny" id="zone">01 / 岩足营地</div><strong id="best">最佳 0</strong></div><button type="button" id="pause" aria-label="暂停游戏" hidden>Ⅱ</button></div></header>
 <div id="banner" hidden role="status"></div>
 <nav id="controls" aria-label="触控操作" hidden><button class="key" type="button" id="left" aria-label="向左移动">‹</button><button class="key" type="button" id="right" aria-label="向右移动">›</button><button class="key" type="button" id="jump">跳跃 ↑</button></nav>
 <section id="overlay" role="dialog" aria-modal="true" aria-labelledby="name"><article>
 <div class="eyebrow" id="small">峰线系列 / 01　·　GAMEVADO</div>
-<div class="hero"><h1 id="name">方块登顶</h1><svg viewBox="0 0 72 72" aria-hidden="true"><rect x="1" y="1" width="70" height="70" rx="15" fill="#1d414a" stroke="#7bafa4"/><path d="m6 58 18-23 12 11 16-28 14 40" fill="none" stroke="#83a878" stroke-width="2"/><circle cx="52" cy="17" r="8" fill="#efdd9f" opacity=".7"/><g transform="translate(36 60) scale(1.07)"><path d="M-3-12C-6-9-6-4-5-2q-4 1-3 2h6q1-2 1-7h2Q2-2 2 0h6q1-1-3-2q1-6-2-10" fill="#846332"/><defs><linearGradient id="hero-arm" x1="0" y1="0" x2="0" y2="1"><stop offset=".46" stop-color="#e5ad40"/><stop offset="1" stop-color="#675234"/></linearGradient></defs><path d="M-6-22q-6 4-5 12q1 2 3 0l3-10" fill="url(#hero-arm)" transform="rotate(15 -6 -22)"/><path d="M6-22q6 4 5 12q-1 2-3 0l-3-10" fill="url(#hero-arm)" transform="rotate(-15 6 -22)"/><path d="M0-36c-4.5 0-6 4-6 8v4c0 4-4 6-4 14c0 5 4 7 10 7s10-2 10-7c0-8-4-10-4-14v-4c0-4-1.5-8-6-8" fill="#f6c752"/><path d="M0-24c-4 0-8 4-8 9c0 3 3 4 8 4s8-1 8-4c0-5-4-9-8-9" fill="#f9e3b2"/><circle cx="-2.7" cy="-32" r="1.6" fill="#72976a"/><circle cx="2.7" cy="-32" r="1.6" fill="#72976a"/><circle cx="-2.58" cy="-32" r=".87" fill="#253a2e"/><circle cx="2.82" cy="-32" r=".87" fill="#253a2e"/><path d="M-1.4-29.2h2.7" stroke="#876027" stroke-width=".55"/></g></svg></div>
+<div class="hero"><h1 id="name">方块突围</h1><svg viewBox="0 0 72 72" aria-hidden="true"><rect x="1" y="1" width="70" height="70" rx="15" fill="#1d414a" stroke="#7bafa4"/><path d="m6 58 18-23 12 11 16-28 14 40" fill="none" stroke="#83a878" stroke-width="2"/><circle cx="52" cy="17" r="8" fill="#efdd9f" opacity=".7"/><g transform="translate(36 60) scale(1.07)"><path d="M-3-12C-6-9-6-4-5-2q-4 1-3 2h6q1-2 1-7h2Q2-2 2 0h6q1-1-3-2q1-6-2-10" fill="#846332"/><defs><linearGradient id="hero-arm" x1="0" y1="0" x2="0" y2="1"><stop offset=".46" stop-color="#e5ad40"/><stop offset="1" stop-color="#675234"/></linearGradient></defs><path d="M-6-22q-6 4-5 12q1 2 3 0l3-10" fill="url(#hero-arm)" transform="rotate(15 -6 -22)"/><path d="M6-22q6 4 5 12q-1 2-3 0l-3-10" fill="url(#hero-arm)" transform="rotate(-15 6 -22)"/><path d="M0-36c-4.5 0-6 4-6 8v4c0 4-4 6-4 14c0 5 4 7 10 7s10-2 10-7c0-8-4-10-4-14v-4c0-4-1.5-8-6-8" fill="#f6c752"/><path d="M0-24c-4 0-8 4-8 9c0 3 3 4 8 4s8-1 8-4c0-5-4-9-8-9" fill="#f9e3b2"/><circle cx="-2.7" cy="-32" r="1.6" fill="#72976a"/><circle cx="2.7" cy="-32" r="1.6" fill="#72976a"/><circle cx="-2.58" cy="-32" r=".87" fill="#253a2e"/><circle cx="2.82" cy="-32" r=".87" fill="#253a2e"/><path d="M-1.4-29.2h2.7" stroke="#876027" stroke-width=".55"/></g></svg></div>
 <p class="copy" id="desc">踏着岩台穿过云带，抓准移动平台的节奏，和小梨团一起登顶。失足可以立即重试。</p>
 <div class="pills" id="chapters"><span>01 岩足营地</span><span>02 云桥</span><span>03 天线脊</span></div>
 <button id="start" type="button">开始攀登</button><p id="helpLine">手机：按住方向并点跳跃　·　电脑：方向键 + 空格</p>
@@ -83,7 +83,7 @@ function switchMode(next){
  mode=next;const run=next==='run';$('controls').hidden=!run;$('pause').hidden=!run;
  $('overlay').hidden=run;$('banner').hidden=true;
  if(run){$('pause').focus({preventScroll:true});return;}
- $('name').textContent=next==='home'?'方块登顶':next==='won'?'到达峰顶！':next==='paused'?'攀登暂停':'这次差一点';
+ $('name').textContent=next==='home'?'方块突围':next==='won'?'到达峰顶！':next==='paused'?'攀登暂停':'这次差一点';
  $('desc').textContent=next==='home'?'踏着岩台穿过云带，抓准移动平台的节奏，和小梨团一起登顶。失足可以立即重试。':next==='won'?'完成整条峰线。第 '+attempts+' 次登上峰顶，记录已保留。':next==='paused'?'当前位置已保留。继续后，移动台会从原来的位置恢复。':'本次攀到 '+lastHeight+' 米。路线不变，再试一次。';
  $('start').textContent=next==='home'?'开始攀登':next==='paused'?'继续攀登':'再攀一次';
  $('chapters').hidden=next!=='home';$('helpLine').textContent=next==='paused'?'也可按 Esc 继续':'手机：按住方向并点跳跃　·　电脑：方向键 + 空格';
@@ -357,7 +357,7 @@ function drawHud(){
 }
 window.GV_GAME_RESULT=function(){
  const current=mode==='lost'||mode==='won'?lastHeight:Math.floor(high);
- return {title:'方块登顶',headline:mode==='won'?'小梨团登上了峰顶':'我的峰线攀登记录',stats:[{label:'本次高度',value:current+' 米'},{label:'最佳高度',value:best+' 米'},{label:'攀登次数',value:String(attempts)}]};
+ return {title:'方块突围',headline:mode==='won'?'小梨团登上了峰顶':'我的峰线攀登记录',stats:[{label:'本次高度',value:current+' 米'},{label:'最佳高度',value:best+' 米'},{label:'攀登次数',value:String(attempts)}]};
 };
 spawnPlayer();resize();
 window.addEventListener('resize',resize);

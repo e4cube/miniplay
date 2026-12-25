@@ -1,0 +1,22 @@
+.heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(112px, 25vw, 244px);
+  align-items: center;
+  gap: clamp(12px, 3vw, 36px);
+  padding-block: 14px;
+}
+.heading h1 { margin: 0 0 6px; overflow-wrap: anywhere; }
+.heading p { margin: 0; }
+.cover {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  border-radius: 14px;
+  background: #142128;
+}
+@media (max-width: 420px) {
+  .heading h1 { font-size: clamp(1.25rem, 6vw, 1.65rem); }
+  .heading p { font-size: .875rem; }
+}
