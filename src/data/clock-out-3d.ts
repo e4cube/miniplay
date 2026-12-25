@@ -10,7 +10,7 @@ export const clockOut: Game = {
   categories: ['Action', 'Arcade'],
   tags: ['physics sandbox', 'destruction', '3D', 'office'],
   icon: '🔨',
-  cover: '/assets/covers/clock-out-3d.webp',
+  cover: '/assets/covers/clock-out-office.webp',
   featured: true,
   isNew: true,
   controls: 'Desktop: WASD to move, mouse to look, T to open challenges. Mobile: left joystick to move, drag the right side to look.',

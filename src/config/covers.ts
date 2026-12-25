@@ -2,7 +2,7 @@ const base='/assets/covers/';
 export const gameCovers:Record<string,string>={
 'fireline-rush':base+'fireline-rush.svg',
 'block-summit':base+'block-summit.svg',
-'clock-out-3d':base+'clock-out-3d.webp',
+'clock-out-3d':base+'clock-out-office.webp',
 'wordlings-english-cards':base+'wordlings-english-cards.svg',
 'apocalypse30':base+'apocalypse30.svg',
 'street-downstairs':base+'street-downstairs.webp',
