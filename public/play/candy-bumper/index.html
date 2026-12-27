@@ -10,9 +10,9 @@ const min=Math.min,max=Math.max,abs=Math.abs,mag=Math.hypot,clamp=(x,l,h)=>max(l
 const rng=(n)=>{const x=Math.sin(n*321.5781+.42)*45312.2697;return x-Math.floor(x)};
 const clean=(x)=>Number.isFinite(x)?x:0;
 const wrap=(x)=>Math.atan2(Math.sin(x),Math.cos(x));
-let mode='park',phase='lobby',p=[],result=null,remaining=MAXROUND,bumps=0,lastTime=0,acc=0,time=0,impact=0,particle=[],lastHit=0,drawMode='',capture=false,muted=false,ac=null,txtFamily='"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif';
+let mode='park',phase='lobby',p=[],result=null,remaining=MAXROUND,bumps=0,lastTime=0,acc=0,time=0,impact=0,particle=[],lastHit=0,drawMode='',capture=false,wallCrowd=0,botRetreat=0,muted=false,ac=null,txtFamily='"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif';
 const cam={x:CX-W/2,y:CY-H/2};
-const keys=new Set(),j={id:null,x:0,y:0},d={id:null,pulse:false},btn=[];
+const keys=new Set(),j={id:null,recover:null,x:0,y:0},d={id:null,pulse:false},btn=[];
 const own=i=>({x:CX+(i===0?-160:160),y:CY+(i===0?12:-12),dx:0,dy:0,a:i===0?0:Math.PI,hit:0,head:0,axis:0,cd:0,out:0,boost:0,wall:0});p=[own(0),own(1)];
 function rr(g,x,y,w,h,r,style){r=min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();g.fillStyle=style;g.fill()}
 function op(g,x,y,rx,ry,a=0){g.beginPath();g.ellipse(x,y,max(rx,.1),max(ry,.1),a,0,T)}
@@ -97,6 +97,17 @@ function input(){const x=j.x+Number(keys.has('KeyD')||keys.has('ArrowRight'))-Nu
 function bot(c){
  const dx=p[0].x-c.x,dy=p[0].y-c.y,D=mag(dx,dy),m=mag((c.x-CX)/(RX-64),(c.y-CY)/(RY-62));
  let x=dx/max(1,D)*.86+Math.sin(time*2.6)*.31,y=dy/max(1,D)*.86+Math.cos(time*2.5)*.29;
+ if(mode==='park'){
+  const pc=p[0],ax=RX-WALL_PAD,ay=RY-WALL_PAD,nx=(pc.x-CX)/ax,ny=(pc.y-CY)/ay,
+   gx=nx/ax,gy=ny/ay,N=max(1e-7,mag(gx,gy)),fromInside=(dx*gx+dy*gy)/N;
+  if(botRetreat>0){
+   botRetreat=max(0,botRetreat-DT);
+   const e=max(1,mag(c.x-CX,c.y-CY));return{x:(CX-c.x)/e,y:(CY-c.y)/e,go:false};
+  }
+  const pressing=mag(nx,ny)>.96&&D<230&&fromInside>25;
+  wallCrowd=pressing?wallCrowd+DT:max(0,wallCrowd-DT*2);
+  if(wallCrowd>=.24){wallCrowd=0;botRetreat=.86;}
+ }
  if(mode==='arena'&&m>.69){const n=clamp((m-.69)*6,0,1.5);x+=clamp((CX-c.x)/125,-1,1)*n;y+=clamp((CY-c.y)/102,-1,1)*n*1.2}
  const l=max(1,mag(x,y));return {x:x/l,y:y/l,go:D>200&&D<320&&m<.59&&Math.sin(time*4.2)>.8};
 }
@@ -131,8 +142,9 @@ function collide(){
  if(v>30){const force=clamp(v/230,.14,1);for(const s of p){s.hit=s.head=force;s.axis=ang+Math.PI/2}
  if(lastHit<=0){bumps++;lastHit=.16;impact=.19;burst((a.x+b.x)/2,(a.y+b.y)/2,force);ping(force)}}
 }
-function reset(){keys.clear();j.id=null;j.x=j.y=0;d.id=null;d.pulse=false}
-function start(m){mode=m==='arena'?'arena':'park';phase='play';result=null;p=[own(0),own(1)];remaining=MAXROUND;time=0;acc=0;bumps=0;impact=0;lastHit=0;particle=[];reset();updateCamera(true)}
+function resetPointers(){const ji=j.id,di=d.id;j.id=j.recover=null;j.x=j.y=0;d.id=null;d.pulse=false;release(ji);release(di)}
+function reset(){keys.clear();resetPointers()}
+function start(m){mode=m==='arena'?'arena':'park';phase='play';result=null;p=[own(0),own(1)];remaining=MAXROUND;time=0;acc=0;wallCrowd=0;botRetreat=0;bumps=0;impact=0;lastHit=0;particle=[];reset();updateCamera(true)}
 function stop(){phase='lobby';reset();updateCamera(true)}
 function end(w){result=w;phase='end';reset()}
 function sim(){
@@ -202,25 +214,46 @@ function draw(){
  banner();rr(G,20,688,1240,26,12,'#452d4b');text(G,'●   软胶乐园 · 01 号场',40,700,14,'#ffd19e','left',800);text(G,'方向键 / WASD   ·   空格冲刺',639,700,14,'#ffe1c1','center');text(G,'GAMEVADO',1238,700,14,'#ffe4be','right',800);
  if(phase==='end')outro();
 }
-function size(){const b=el.getBoundingClientRect(),scale=min(2,win.devicePixelRatio||1),sw=max(1,Math.round(b.width*scale)),sh=max(1,Math.round(b.height*scale));if(el.width!==sw||el.height!==sh){el.width=sw;el.height=sh}}
+let previousSize='';
+function size(){
+ const b=el.getBoundingClientRect(),scale=min(2,win.devicePixelRatio||1),sw=max(1,Math.round(b.width*scale)),sh=max(1,Math.round(b.height*scale)),key=sw+':'+sh;
+ if(previousSize&&key!==previousSize)resetPointers();
+ previousSize=key;if(el.width!==sw||el.height!==sh){el.width=sw;el.height=sh;}
+}
 function frame(t){size();const dt=min(.055,(t-(lastTime||t))/1000);lastTime=t;acc+=dt;while(acc>=DT){sim();acc-=DT}draw();win.requestAnimationFrame(frame)}
 function xy(e){const b=el.getBoundingClientRect(),{z,padX,padY}=view();return {x:(e.clientX-b.left)*el.width/b.width/z-padX,y:(e.clientY-b.top)*el.height/b.height/z-padY}}
+function claim(id){try{el.setPointerCapture?.(id)}catch{/* window listeners still receive pointer events */}}
+function release(id){if(id===null)return;try{if(el.hasPointerCapture?.(id))el.releasePointerCapture?.(id)}catch{}}
 function steer(x,y){const dx=(x-JOY.x)/34,dy=(y-JOY.y)/34,l=max(1,mag(dx,dy));j.x=dx/l;j.y=dy/l}
 el.addEventListener('pointerdown',e=>{
  if(e.cancelable)e.preventDefault();audio();const {x,y}=xy(e);
  for(let i=btn.length-1;i>=0;i--){const h=btn[i];if(x>=h.x&&x<=h.x+h.w&&y>=h.y&&y<=h.y+h.h&&(phase!=='end'||i>=btn.length-2||h.y<85)){h.fn();draw();return}}
  if(phase!=='play')return;
- if(d.id===null&&mag(x-BOOST.x,y-BOOST.y)<BOOST.r+20){d.id=e.pointerId;d.pulse=true;el.setPointerCapture?.(e.pointerId);return}
- if(j.id===null&&mag(x-JOY.x,y-JOY.y)<JOY.r+36){j.id=e.pointerId;steer(x,y);el.setPointerCapture?.(j.id)}
+ if(d.id===null&&mag(x-BOOST.x,y-BOOST.y)<BOOST.r+20){d.id=e.pointerId;d.pulse=true;claim(e.pointerId);return}
+ if(j.id===null&&mag(x-JOY.x,y-JOY.y)<JOY.r+36){j.id=e.pointerId;j.recover=null;steer(x,y);claim(j.id)}
 },{passive:false});
-el.addEventListener('pointermove',e=>{if(j.id===e.pointerId){const v=xy(e);steer(v.x,v.y)}});
-for(const e of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(e,ev=>{if(ev.pointerId===j.id){j.id=null;j.x=j.y=0}if(ev.pointerId===d.id){d.id=null}});
+function releaseEvent(ev){
+ const id=ev.pointerId;
+ if(id===j.id||id===j.recover){j.id=j.recover=null;j.x=j.y=0}
+ if(id===d.id){d.id=null;if(ev.type==='pointercancel')d.pulse=false}
+}
+win.addEventListener('pointermove',e=>{
+ if(phase!=='play')return;
+ if(e.pointerType==='mouse'&&e.buttons===0){releaseEvent(e);return}
+ if(j.id===null&&j.recover===e.pointerId){j.id=e.pointerId;j.recover=null;claim(j.id)}
+ if(j.id===e.pointerId){const v=xy(e);steer(v.x,v.y)}
+});
+for(const e of ['pointerup','pointercancel'])win.addEventListener(e,releaseEvent);
+el.addEventListener('lostpointercapture',ev=>{
+ if(ev.pointerId===j.id){j.recover=j.id;j.id=null;j.x=j.y=0}
+ if(ev.pointerId===d.id){d.id=null}
+});
 win.addEventListener('keydown',e=>{
  const k=e.code;if(['Digit1','Digit2','Escape','KeyR','Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD'].includes(k))e.preventDefault();
  if(!e.repeat){audio();if(k==='Digit1')return start('park');if(k==='Digit2')return start('arena');if(k==='Escape')return stop();if(k==='KeyR'&&phase!=='lobby')return start(mode)}
  keys.add(k);
 },{passive:false});
-win.addEventListener('keyup',e=>keys.delete(e.code));win.addEventListener('blur',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
+win.addEventListener('keyup',e=>keys.delete(e.code));win.addEventListener('blur',reset);win.addEventListener('pagehide',reset);document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
 // QA-only harness hook is initialized only by the offline software-render fixture.
 if(typeof win.__BUMPER_FIXTURE==='function')win.__BUMPER_FIXTURE(Object.freeze({step:sim,draw,state:()=>({phase,mode,remaining,bumps,result,time,cam:{...cam},world:{MW,MH,CX,CY,RX,RY},p:p.map(x=>({...x})),input:input()}),cleanFrame:(y)=>{capture=y===true;draw()}}));
 win.requestAnimationFrame(frame);
