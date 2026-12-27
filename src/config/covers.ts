@@ -1,5 +1,6 @@
 const base='/assets/covers/';
 export const gameCovers:Record<string,string>={
+'candy-bumper':base+'candy-bumper.webp',
 'fireline-rush':base+'fireline-rush.svg',
 'block-summit':base+'block-summit.svg',
 'clock-out-3d':base+'clock-out-office.webp',
